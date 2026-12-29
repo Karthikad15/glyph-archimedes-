@@ -235,7 +235,10 @@ window.GA.Levels = [
       { x: 640, y: 530, w: 200, h: 30 }
     ],
     screws: [
-      { id: 'obeliskScrew', x: 605, y: 420, w: 42, h: 150, active: false, sourceIdx: 0, targetIdx: 1, transferRate: 24, minSourceH: 30, maxTargetH: 130 }
+      { id: 'obeliskScrew', x: 605, y: 420, w: 42, h: 150, active: false, sourceIdx: 0, targetIdx: 1, transferRate: 24, minSourceH: 30, maxTargetH: 120 }
+    ],
+    pipes: [
+      { id: 'obeliskPipe', x1: 645, y1: 435, x2: 730, y2: 530, connected: true }
     ],
     diverters: [
       { id: 'obeliskDiverter', x: 545, y: 518, w: 42, h: 42, route: 'A', screwId: 'obeliskScrew', targetA: 1, targetB: 0 }
