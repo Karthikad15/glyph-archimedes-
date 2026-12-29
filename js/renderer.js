@@ -778,6 +778,30 @@ window.GA.Renderer = (function () {
     }
   }
 
+  function drawWindZones(ctx, windZones, time) {
+    for (let i = 0; i < windZones.length; i++) {
+      const wz = windZones[i];
+      ctx.save();
+      ctx.fillStyle = 'rgba(244, 201, 93, 0.08)';
+      ctx.fillRect(wz.x, wz.y, wz.w, wz.h);
+
+      // Animated wind streaks & drifting desert dust
+      const dir = (wz.forceX || 1) >= 0 ? 1 : -1;
+      ctx.strokeStyle = 'rgba(255, 225, 156, 0.42)';
+      ctx.lineWidth = 1.5;
+      for (let s = 0; s < 8; s++) {
+        const sy = wz.y + ((s * 37 + 15) % wz.h);
+        const sx = wz.x + (((time * 140 * dir + s * 63) % wz.w) + wz.w) % wz.w;
+        const len = 28;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(Math.min(wz.x + wz.w, sx + len), sy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
   return {
     drawBackground,
     drawMainMenuScene,
@@ -789,6 +813,7 @@ window.GA.Renderer = (function () {
     drawDiverters,
     drawSentries,
     drawMovingBridges,
+    drawWindZones,
     spawnSplash,
     drawWaterEffects,
     drawWaterfalls,

@@ -186,6 +186,9 @@ window.GA.Levels = [
       { x: 240, y: 530, w: 280, h: 130 },
       { x: 720, y: 530, w: 240, h: 130 }
     ],
+    windZones: [
+      { x: 520, y: 310, w: 260, h: 180, forceX: 260, forceY: -180 }
+    ],
     blocks: [
       { x: 150, y: 480, w: 54, h: 54, material: 'wood' },
       { x: 600, y: 460, w: 50, h: 50, material: 'wood' }

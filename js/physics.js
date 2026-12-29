@@ -99,11 +99,23 @@ window.GA.Physics = (function () {
     }
   }
 
+  function applyWind(body, windZones, dt) {
+    if (!windZones || windZones.length === 0) return;
+    for (let i = 0; i < windZones.length; i++) {
+      const wz = windZones[i];
+      if (aabbOverlap(body, wz)) {
+        body.vx += (wz.forceX || 0) * dt;
+        body.vy += (wz.forceY || 0) * dt;
+      }
+    }
+  }
+
   return {
     GRAVITY,
     aabbOverlap,
     getSubmergedFraction,
     applyForces,
+    applyWind,
     resolveStaticAABB
   };
 })();

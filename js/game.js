@@ -87,6 +87,7 @@ window.GA = window.GA || {};
   let diverters = [];
   let sentries = [];
   let bridges = [];
+  let windZones = [];
   let portal = null;
 
   let lastTime = 0;
@@ -135,6 +136,7 @@ window.GA = window.GA || {};
     diverters = (lvl.diverters || []).map(d => new E.HydraulicDiverter(d));
     sentries = (lvl.sentries || []).map(s => new E.GuardianSentry(s));
     bridges = (lvl.bridges || []).map(b => new E.MovingBridge(b));
+    windZones = (lvl.windZones || []).map(wz => ({ ...wz }));
     portal = { ...lvl.portal };
 
     hudChamberName.textContent = lvl.name;
@@ -637,9 +639,11 @@ window.GA = window.GA || {};
     }
 
     for (let i = 0; i < blocks.length; i++) {
+      window.GA.Physics.applyWind(blocks[i], windZones, dt);
       blocks[i].update(waterZones, activeSolids, dt);
     }
 
+    window.GA.Physics.applyWind(player, windZones, dt);
     player.update(window.GA.Controls.input, waterZones, activeSolids, blocks, dt);
 
     // Check sentry collision (fair reset to chamber start with warning)
@@ -718,6 +722,7 @@ window.GA = window.GA || {};
 
     const allCollected = crystals.every(c => c.collected);
     R.drawSolids(ctx, solids);
+    R.drawWindZones(ctx, windZones, elapsed);
     R.drawMovingBridges(ctx, bridges);
     R.drawPipes(ctx, pipes, elapsed);
     R.drawDiverters(ctx, diverters);
