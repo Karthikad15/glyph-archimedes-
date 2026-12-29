@@ -461,11 +461,70 @@ window.GA.Renderer = (function () {
     ctx.restore();
   }
 
+  function drawArchimedesScrews(ctx, screws) {
+    for (let i = 0; i < screws.length; i++) {
+      const s = screws[i];
+      ctx.save();
+
+      // Bronze outer housing
+      const grad = ctx.createLinearGradient(s.x, s.y, s.x + s.w, s.y);
+      grad.addColorStop(0, '#5e3614');
+      grad.addColorStop(0.5, '#b87635');
+      grad.addColorStop(1, '#5e3614');
+      ctx.fillStyle = grad;
+      ctx.fillRect(s.x, s.y, s.w, s.h);
+      ctx.strokeStyle = '#f4c95d';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(s.x, s.y, s.w, s.h);
+
+      // Rotating spiral blades inside housing
+      ctx.beginPath();
+      ctx.rect(s.x + 4, s.y + 4, s.w - 8, s.h - 8);
+      ctx.clip();
+
+      ctx.strokeStyle = s.active ? '#38f6ff' : '#e6b84c';
+      ctx.lineWidth = 4;
+      const step = 18;
+      const offset = (s.angle * 10) % step;
+      for (let y = s.y - step + offset; y < s.y + s.h + step; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(s.x + 4, y);
+        ctx.lineTo(s.x + s.w - 4, y + 12);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Rotating bronze gear at base
+      const gx = s.x + s.w / 2;
+      const gy = s.y + s.h - 14;
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.rotate(s.angle);
+      ctx.fillStyle = '#a86b32';
+      ctx.strokeStyle = '#f4c95d';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      for (let t = 0; t < 6; t++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.fillRect(-3, -18, 6, 5);
+      }
+      ctx.fillStyle = s.active ? '#38f6ff' : '#2b144d';
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
   return {
     drawBackground,
     drawMainMenuScene,
     drawHighlight,
     drawActionFeedback,
+    drawArchimedesScrews,
     drawSolids,
     drawWater,
     drawBlocks,

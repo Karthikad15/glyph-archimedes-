@@ -45,7 +45,11 @@ window.GA.Levels = [
       { x: 1200, y: 0, w: 20, h: 720 }
     ],
     waterZones: [
-      { x: 320, y: 545, w: 320, h: 125 }
+      { x: 320, y: 545, w: 320, h: 125 },
+      { x: 640, y: 530, w: 180, h: 30 } // upper outlet basin
+    ],
+    screws: [
+      { id: 'aqueductScrew', x: 605, y: 420, w: 42, h: 150, active: false, sourceIdx: 0, targetIdx: 1, transferRate: 26, minSourceH: 30, maxTargetH: 130 }
     ],
     blocks: [
       { x: 190, y: 500, w: 48, h: 48, material: 'stone' },

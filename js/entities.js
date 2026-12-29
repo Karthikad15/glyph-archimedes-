@@ -193,11 +193,46 @@ window.GA.Entities = (function () {
     }
   }
 
+  class ArchimedesScrew {
+    constructor(config) {
+      this.id = config.id;
+      this.x = config.x;
+      this.y = config.y;
+      this.w = config.w || 44;
+      this.h = config.h || 150;
+      this.active = Boolean(config.active);
+      this.angle = 0;
+      this.sourceIdx = config.sourceIdx;
+      this.targetIdx = config.targetIdx;
+      this.transferRate = config.transferRate || 28; // px/sec
+      this.minSourceH = config.minSourceH || 24;
+      this.maxTargetH = config.maxTargetH || 160;
+    }
+
+    update(waterZones, dt) {
+      if (!this.active) return;
+      this.angle += dt * 7;
+
+      const src = waterZones[this.sourceIdx];
+      const dst = waterZones[this.targetIdx];
+      if (!src || !dst) return;
+
+      if (src.h > this.minSourceH && dst.h < this.maxTargetH) {
+        const delta = Math.min(this.transferRate * dt, src.h - this.minSourceH, this.maxTargetH - dst.h);
+        src.y += delta;
+        src.h -= delta;
+        dst.y -= delta;
+        dst.h += delta;
+      }
+    }
+  }
+
   return {
     Player,
     Block,
     PressurePlate,
     BronzeGate,
-    Crystal
+    Crystal,
+    ArchimedesScrew
   };
 })();
