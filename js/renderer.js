@@ -173,6 +173,8 @@ window.GA.Renderer = (function () {
   const RIPPLES = [];
 
   function spawnSplash(x, y) {
+    if (SPLASHES.length > 60) SPLASHES.splice(0, SPLASHES.length - 60);
+    if (RIPPLES.length > 20) RIPPLES.splice(0, RIPPLES.length - 20);
     for (let i = 0; i < 8; i++) {
       SPLASHES.push({
         x,
