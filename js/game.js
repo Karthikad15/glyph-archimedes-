@@ -41,6 +41,8 @@ window.GA = window.GA || {};
   const btnCloseSettings = document.getElementById('btn-close-settings');
   const btnSettingAudio = document.getElementById('btn-setting-audio');
   const btnSettingReset = document.getElementById('btn-setting-reset');
+  const sliderMusic = document.getElementById('slider-music');
+  const sliderSfx = document.getElementById('slider-sfx');
   const btnCredits = document.getElementById('btn-credits');
   const btnCloseCredits = document.getElementById('btn-close-credits');
   const btnCloseChambers = document.getElementById('btn-close-chambers');
@@ -541,6 +543,16 @@ window.GA = window.GA || {};
     btnSettingAudio.textContent = muted ? 'Muted' : 'Enabled';
     btnMute.textContent = muted ? '🔇' : '🔊';
   });
+  if (sliderMusic) {
+    sliderMusic.addEventListener('input', (e) => {
+      window.GA.Audio.setMusicVolume(Number(e.target.value) / 100);
+    });
+  }
+  if (sliderSfx) {
+    sliderSfx.addEventListener('input', (e) => {
+      window.GA.Audio.setSfxVolume(Number(e.target.value) / 100);
+    });
+  }
   btnSettingReset.addEventListener('click', () => {
     localStorage.removeItem(STORAGE_KEY);
     btnSettingReset.textContent = 'Cleared!';
