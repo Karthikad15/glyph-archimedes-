@@ -251,6 +251,27 @@ window.GA.Entities = (function () {
     }
   }
 
+  class WaterPipe {
+    constructor(config) {
+      this.id = config.id;
+      this.x1 = config.x1;
+      this.y1 = config.y1;
+      this.x2 = config.x2;
+      this.y2 = config.y2;
+      this.connected = config.connected !== undefined ? config.connected : true;
+      this.flowing = false;
+      // Junction hitbox at midpoint
+      this.x = (this.x1 + this.x2) / 2 - 18;
+      this.y = (this.y1 + this.y2) / 2 - 18;
+      this.w = 36;
+      this.h = 36;
+    }
+
+    update(isSourceActive, isBlocked) {
+      this.flowing = this.connected && isSourceActive && !isBlocked;
+    }
+  }
+
   return {
     Player,
     Block,
@@ -258,6 +279,7 @@ window.GA.Entities = (function () {
     BronzeGate,
     Crystal,
     ArchimedesScrew,
-    SandBlockage
+    SandBlockage,
+    WaterPipe
   };
 })();

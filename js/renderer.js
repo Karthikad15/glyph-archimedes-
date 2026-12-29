@@ -637,6 +637,56 @@ window.GA.Renderer = (function () {
     }
   }
 
+  function drawPipes(ctx, pipes, time) {
+    for (let i = 0; i < pipes.length; i++) {
+      const p = pipes[i];
+      ctx.save();
+
+      // Bronze pipe casing
+      ctx.strokeStyle = '#6e4119';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p.x1, p.y1);
+      ctx.lineTo(p.x2, p.y2);
+      ctx.stroke();
+
+      // Golden pipe highlight
+      ctx.strokeStyle = '#c7833c';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(p.x1, p.y1);
+      ctx.lineTo(p.x2, p.y2);
+      ctx.stroke();
+
+      // Animated flowing water pulses when connected & flowing
+      if (p.flowing) {
+        ctx.strokeStyle = '#38f6ff';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([12, 14]);
+        ctx.lineDashOffset = -time * 60;
+        ctx.beginPath();
+        ctx.moveTo(p.x1, p.y1);
+        ctx.lineTo(p.x2, p.y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Junction node at midpoint
+      const jx = p.x + p.w / 2;
+      const jy = p.y + p.h / 2;
+      ctx.fillStyle = p.connected ? (p.flowing ? '#38f6ff' : '#f4c95d') : '#ff5e5e';
+      ctx.strokeStyle = '#f4c95d';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(jx, jy, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+  }
+
   return {
     drawBackground,
     drawMainMenuScene,
@@ -644,6 +694,7 @@ window.GA.Renderer = (function () {
     drawActionFeedback,
     drawArchimedesScrews,
     drawSandBlockages,
+    drawPipes,
     spawnSplash,
     drawWaterEffects,
     drawWaterfalls,

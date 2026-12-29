@@ -54,6 +54,9 @@ window.GA.Levels = [
     screws: [
       { id: 'aqueductScrew', x: 605, y: 420, w: 42, h: 150, active: false, sourceIdx: 0, targetIdx: 1, transferRate: 26, minSourceH: 30, maxTargetH: 130 }
     ],
+    pipes: [
+      { id: 'aqueductPipe', x1: 645, y1: 435, x2: 730, y2: 530, connected: false }
+    ],
     blocks: [
       { x: 190, y: 500, w: 48, h: 48, material: 'stone' },
       { x: 260, y: 500, w: 52, h: 52, material: 'wood' }
