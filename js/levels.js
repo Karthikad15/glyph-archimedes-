@@ -169,7 +169,7 @@ window.GA.Levels = [
     id: 3,
     name: 'IV. Shattered Labyrinth',
     difficulty: 'MASTER',
-    subtitle: 'Navigate floating ruins and twin basins above the twilight abyss.',
+    subtitle: 'Connect the rotating pipe, ride the broken bridge, and harness the desert updraft.',
     playerStart: { x: 60, y: 480 },
     portal: { x: 1090, y: 240, w: 54, h: 80 },
     solids: [
@@ -183,11 +183,23 @@ window.GA.Levels = [
       { x: 1200, y: 0, w: 20, h: 720 }
     ],
     waterZones: [
-      { x: 240, y: 530, w: 280, h: 130 },
+      { x: 240, y: 530, w: 280, h: 130, flowDir: 1 },
       { x: 720, y: 530, w: 240, h: 130 }
     ],
     windZones: [
       { x: 520, y: 310, w: 260, h: 180, forceX: 260, forceY: -180 }
+    ],
+    bridges: [
+      { x: 540, y: 470, w: 110, h: 20, x2: 650, speed: 65 }
+    ],
+    screws: [
+      { id: 'labyrinthScrew', x: 485, y: 400, w: 42, h: 140, active: false, sourceIdx: 0, targetIdx: 1, transferRate: 24, minSourceH: 30, maxTargetH: 150 }
+    ],
+    pipes: [
+      { id: 'labyrinthPipe', x1: 525, y1: 415, x2: 720, y2: 530, connected: false }
+    ],
+    diverters: [
+      { id: 'labyrinthDiverter', x: 430, y: 480, w: 42, h: 42, route: 'A', screwId: 'labyrinthScrew', targetA: 1, targetB: 0 }
     ],
     blocks: [
       { x: 150, y: 480, w: 54, h: 54, material: 'wood' },
