@@ -600,12 +600,50 @@ window.GA.Renderer = (function () {
     }
   }
 
+  function drawSandBlockages(ctx, sandBlockages, time) {
+    for (let i = 0; i < sandBlockages.length; i++) {
+      const sb = sandBlockages[i];
+      if (sb.clearProgress >= 1) continue;
+
+      const alpha = 1 - sb.clearProgress;
+      const curH = sb.h * alpha;
+      const curY = sb.y + (sb.h - curH);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const grad = ctx.createLinearGradient(sb.x, curY, sb.x, curY + curH);
+      grad.addColorStop(0, '#e8b968');
+      grad.addColorStop(0.5, '#c78c38');
+      grad.addColorStop(1, '#85531a');
+      ctx.fillStyle = grad;
+
+      // Mound silhouette
+      ctx.beginPath();
+      ctx.moveTo(sb.x, curY + curH);
+      ctx.lineTo(sb.x + 6, curY + 8);
+      ctx.quadraticCurveTo(sb.x + sb.w / 2, curY - 8, sb.x + sb.w - 6, curY + 8);
+      ctx.lineTo(sb.x + sb.w, curY + curH);
+      ctx.closePath();
+      ctx.fill();
+
+      // Drifting desert sand particles
+      ctx.fillStyle = '#ffe19c';
+      for (let p = 0; p < 8; p++) {
+        const px = sb.x + ((time * 28 + p * 17) % (sb.w + 16)) - 8;
+        const py = curY + 10 + (p * 9) % Math.max(12, curH - 12);
+        ctx.fillRect(px, py, 3, 2);
+      }
+      ctx.restore();
+    }
+  }
+
   return {
     drawBackground,
     drawMainMenuScene,
     drawHighlight,
     drawActionFeedback,
     drawArchimedesScrews,
+    drawSandBlockages,
     spawnSplash,
     drawWaterEffects,
     drawWaterfalls,

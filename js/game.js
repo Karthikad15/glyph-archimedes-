@@ -66,7 +66,16 @@ window.GA = window.GA || {};
     try {
       return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { completed: [] };
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -77,7 +86,16 @@ window.GA = window.GA || {};
     } catch {
       return { completed: [] };
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -94,7 +112,16 @@ window.GA = window.GA || {};
       prog.completed.push(idx);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -112,6 +139,7 @@ window.GA = window.GA || {};
   let gates = [];
   let crystals = [];
   let screws = [];
+  let sandBlockages = [];
   let portal = null;
   let lastTime = 0;
   let elapsed = 0;
@@ -138,6 +166,7 @@ window.GA = window.GA || {};
     gates = lvl.gates.map(g => new E.BronzeGate(g.id, g.x, g.y, g.w, g.h, g.openOffsetY));
     crystals = lvl.crystals.map(c => new E.Crystal(c.x, c.y));
     screws = (lvl.screws || []).map(sc => new E.ArchimedesScrew(sc));
+    sandBlockages = (lvl.sandBlockages || []).map(sb => new E.SandBlockage(sb));
     portal = { ...lvl.portal };
 
     hudChamberName.textContent = lvl.name;
@@ -189,7 +218,16 @@ window.GA = window.GA || {};
       card.innerHTML = `<div class="num">${unlocked ? '◆ RELIC AWAKENED' : '◇ SEALED'}</div><div class="name">${lvl.name}</div>`;
       relicGrid.appendChild(card);
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -210,7 +248,16 @@ window.GA = window.GA || {};
         loadLevel(idx);
         showPlayingUI();
         if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -221,7 +268,16 @@ window.GA = window.GA || {};
     });
       chamberList.appendChild(card);
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -243,7 +299,16 @@ window.GA = window.GA || {};
       loadLevel(currentLevelIdx);
       showFeedback('Chamber Reset');
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -257,7 +322,16 @@ window.GA = window.GA || {};
       btnMute.textContent = muted ? '🔇' : '🔊';
       showFeedback(muted ? 'Audio Muted' : 'Audio Enabled');
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -268,6 +342,15 @@ window.GA = window.GA || {};
     },
     onClick: (mx, my) => {
       const point = { x: mx, y: my, w: 1, h: 1 };
+      for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
       for (let i = 0; i < screws.length; i++) {
         const sc = screws[i];
         if (window.GA.Physics.aabbOverlap(point, sc)) {
@@ -276,7 +359,16 @@ window.GA = window.GA || {};
           showFeedback(sc.active ? 'Archimedes Screw Activated!' : 'Archimedes Screw Deactivated');
           return;
           if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -286,7 +378,16 @@ window.GA = window.GA || {};
       }
     }
         if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -305,7 +406,16 @@ window.GA = window.GA || {};
           showFeedback(`Nudged ${b.material === 'wood' ? 'Aether-Wood' : b.material === 'bronze' ? 'Bronze' : 'Stone'} Block`);
           return;
           if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -315,7 +425,16 @@ window.GA = window.GA || {};
       }
     }
         if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -329,7 +448,16 @@ window.GA = window.GA || {};
         player.vx = mx > player.x ? player.speed * 0.85 : -player.speed * 0.85;
         player.facing = mx > player.x ? 1 : -1;
         if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -339,7 +467,16 @@ window.GA = window.GA || {};
       }
     }
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -427,7 +564,16 @@ window.GA = window.GA || {};
       window.GA.Audio.playReset();
       loadLevel(currentLevelIdx);
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -448,7 +594,16 @@ window.GA = window.GA || {};
       loadLevel(currentLevelIdx + 1);
       showPlayingUI();
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -461,7 +616,16 @@ window.GA = window.GA || {};
       victoryScreen.classList.remove('hidden');
       state = 'VICTORY';
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -486,7 +650,16 @@ window.GA = window.GA || {};
         loadLevel(nextIdx);
         showcaseLabel.textContent = `SHOWCASE MODE — ${window.GA.Levels[nextIdx].name}`;
         if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -497,7 +670,16 @@ window.GA = window.GA || {};
     }
       return;
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -522,7 +704,16 @@ window.GA = window.GA || {};
           hoveredLabel = blocks[i].material === 'wood' ? 'Aether-Wood (Floats) — Click to Nudge' : 'Heavy Block (Sinks) — Click to Nudge';
           break;
           if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -532,7 +723,16 @@ window.GA = window.GA || {};
       }
     }
         if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -548,7 +748,16 @@ window.GA = window.GA || {};
             hoveredLabel = plates[i].pressed ? 'Pressure Plate (Active)' : 'Pressure Plate (Weight Needed)';
             break;
             if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -558,7 +767,16 @@ window.GA = window.GA || {};
       }
     }
           if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -568,7 +786,16 @@ window.GA = window.GA || {};
       }
     }
         if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -578,7 +805,16 @@ window.GA = window.GA || {};
       }
     }
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -588,8 +824,14 @@ window.GA = window.GA || {};
       }
     }
 
-    // Active solids include closed/partially-open gates
-    const activeSolids = solids.concat(gates.filter(g => g.openProgress < 0.85));
+    // Active solids include closed gates and uncleared sand blockages
+    const activeSolids = solids
+      .concat(gates.filter(g => g.openProgress < 0.85))
+      .concat(sandBlockages.filter(sb => !sb.cleared));
+
+    for (let i = 0; i < sandBlockages.length; i++) {
+      sandBlockages[i].update(dt);
+    }
 
     // Update blocks & Archimedes screws
     for (let i = 0; i < screws.length; i++) {
@@ -598,7 +840,16 @@ window.GA = window.GA || {};
     for (let i = 0; i < blocks.length; i++) {
       blocks[i].update(waterZones, activeSolids, dt);
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -615,7 +866,16 @@ window.GA = window.GA || {};
     for (let i = 0; i < plates.length; i++) {
       plates[i].update(player, blocks);
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -629,7 +889,16 @@ window.GA = window.GA || {};
       const isOpen = plates.some(p => p.targetId === g.id && p.pressed);
       g.update(isOpen, dt);
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -648,7 +917,16 @@ window.GA = window.GA || {};
         updateCrystalHUD();
         showFeedback('Cyan Crystal Collected!');
         if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -658,7 +936,16 @@ window.GA = window.GA || {};
       }
     }
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -679,7 +966,16 @@ window.GA = window.GA || {};
         victoryScreen.classList.remove('hidden');
         state = 'VICTORY';
         if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -692,7 +988,16 @@ window.GA = window.GA || {};
         chamberComplete.classList.remove('hidden');
         state = 'COMPLETE';
         if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -702,7 +1007,16 @@ window.GA = window.GA || {};
       }
     }
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -719,7 +1033,16 @@ window.GA = window.GA || {};
       R.drawMainMenuScene(ctx, BASE_WIDTH, BASE_HEIGHT, elapsed);
       return;
       if (!hoveredObj) {
-        for (let i = 0; i < screws.length; i++) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+        const sb = sandBlockages[i];
+        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
+          sb.cleared = true;
+          window.GA.Audio.playSplash();
+          showFeedback('Sand Cleared! Route Opened');
+          return;
+        }
+      }
+      for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -732,6 +1055,7 @@ window.GA = window.GA || {};
 
     const allCollected = crystals.every(c => c.collected);
     R.drawSolids(ctx, solids);
+    R.drawSandBlockages(ctx, sandBlockages, elapsed);
     R.drawArchimedesScrews(ctx, screws);
     R.drawPlatesAndGates(ctx, plates, gates);
     R.drawPortal(ctx, portal, allCollected, elapsed);

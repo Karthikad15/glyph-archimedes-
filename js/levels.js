@@ -22,6 +22,9 @@ window.GA.Levels = [
     blocks: [
       { x: 240, y: 540, w: 56, h: 56, material: 'wood' }
     ],
+    sandBlockages: [
+      { id: 'oasisSand', x: 320, y: 530, w: 42, h: 70 }
+    ],
     plates: [],
     gates: [],
     crystals: [

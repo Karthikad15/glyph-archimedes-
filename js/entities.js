@@ -233,12 +233,31 @@ window.GA.Entities = (function () {
     }
   }
 
+  class SandBlockage {
+    constructor(config) {
+      this.id = config.id;
+      this.x = config.x;
+      this.y = config.y;
+      this.w = config.w || 48;
+      this.h = config.h || 70;
+      this.cleared = false;
+      this.clearProgress = 0; // 0 = solid, 1 = dissolved
+    }
+
+    update(dt) {
+      if (this.cleared && this.clearProgress < 1) {
+        this.clearProgress = Math.min(1, this.clearProgress + dt * 2.5);
+      }
+    }
+  }
+
   return {
     Player,
     Block,
     PressurePlate,
     BronzeGate,
     Crystal,
-    ArchimedesScrew
+    ArchimedesScrew,
+    SandBlockage
   };
 })();
