@@ -802,9 +802,44 @@ window.GA.Renderer = (function () {
     }
   }
 
+  function drawObeliskAwakening(ctx, width, height, progress, time) {
+    drawMainMenuScene(ctx, width, height, time);
+
+    const obX = 940;
+    const obBaseY = height - 130;
+    const glow = Math.min(1, progress * 1.4);
+
+    ctx.save();
+    // Golden & Cyan energy beam shooting into the twilight sky
+    const beamGrad = ctx.createLinearGradient(obX, obBaseY - 335, obX, 0);
+    beamGrad.addColorStop(0, `rgba(56, 246, 255, ${(0.85 * glow).toFixed(2)})`);
+    beamGrad.addColorStop(0.5, `rgba(244, 201, 93, ${(0.45 * glow).toFixed(2)})`);
+    beamGrad.addColorStop(1, 'rgba(56, 246, 255, 0)');
+    ctx.fillStyle = beamGrad;
+    ctx.fillRect(obX - 24 * glow, 0, 48 * glow, obBaseY - 320);
+
+    // Expanding celestial shockwave ring
+    const ringR = (progress * 320) % 320;
+    ctx.strokeStyle = `rgba(56, 246, 255, ${(1 - ringR / 320).toFixed(2)})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(obX, obBaseY - 295, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Banner text: THE ETERNAL OBELISK AWAKENED !
+    ctx.textAlign = 'center';
+    ctx.shadowColor = '#38f6ff';
+    ctx.shadowBlur = 20;
+    ctx.font = '700 36px Segoe UI, sans-serif';
+    ctx.fillStyle = '#f4c95d';
+    ctx.fillText('THE ETERNAL OBELISK AWAKENED !', width / 2, height * 0.34);
+    ctx.restore();
+  }
+
   return {
     drawBackground,
     drawMainMenuScene,
+    drawObeliskAwakening,
     drawHighlight,
     drawActionFeedback,
     drawArchimedesScrews,

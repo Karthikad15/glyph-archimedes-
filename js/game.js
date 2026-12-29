@@ -69,9 +69,10 @@ window.GA = window.GA || {};
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
-  let state = 'TITLE'; // TITLE, PLAYING, PAUSED, SHOWCASE, COMPLETE, VICTORY
+  let state = 'TITLE'; // TITLE, PLAYING, PAUSED, SHOWCASE, COMPLETE, AWAKENING, VICTORY
   let currentLevelIdx = 0;
   let showcaseTimer = 0;
+  let awakeningTimer = 0;
   const STORAGE_KEY = 'glyph_archimedes_progress_v1';
 
   let player = null;
@@ -536,6 +537,14 @@ window.GA = window.GA || {};
   });
 
   function update(dt) {
+    if (state === 'AWAKENING') {
+      awakeningTimer += dt;
+      if (awakeningTimer >= 3.5) {
+        victoryScreen.classList.remove('hidden');
+        state = 'VICTORY';
+      }
+      return;
+    }
     if (state === 'SHOWCASE') {
       showcaseTimer += dt;
       if (showcaseTimer > 4.5) {
@@ -702,8 +711,8 @@ window.GA = window.GA || {};
         controlsHint.classList.add('hidden');
         mechanismConsole.classList.add('hidden');
         objectivesPanel.classList.add('hidden');
-        victoryScreen.classList.remove('hidden');
-        state = 'VICTORY';
+        awakeningTimer = 0;
+        state = 'AWAKENING';
       } else {
         document.getElementById('complete-title').textContent = `${window.GA.Levels[currentLevelIdx].name} Harmonized`;
         chamberComplete.classList.remove('hidden');
@@ -716,6 +725,10 @@ window.GA = window.GA || {};
     const R = window.GA.Renderer;
     if (state === 'TITLE') {
       R.drawMainMenuScene(ctx, BASE_WIDTH, BASE_HEIGHT, elapsed);
+      return;
+    }
+    if (state === 'AWAKENING') {
+      R.drawObeliskAwakening(ctx, BASE_WIDTH, BASE_HEIGHT, awakeningTimer / 3.5, elapsed);
       return;
     }
     R.drawBackground(ctx, BASE_WIDTH, BASE_HEIGHT, elapsed);
