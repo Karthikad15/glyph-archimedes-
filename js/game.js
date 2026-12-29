@@ -87,6 +87,15 @@ window.GA = window.GA || {};
   let portal = null;
   let lastTime = 0;
   let elapsed = 0;
+  let hoveredObj = null;
+  let hoveredLabel = '';
+  let feedbackMsg = '';
+  let feedbackTimer = 0;
+
+  function showFeedback(msg) {
+    feedbackMsg = msg;
+    feedbackTimer = 1.6;
+  }
 
   function loadLevel(idx) {
     currentLevelIdx = idx;
@@ -169,14 +178,38 @@ window.GA = window.GA || {};
 
   // Initialize modular controls
   window.GA.Controls.init({
+    canvas,
+    baseWidth: BASE_WIDTH,
+    baseHeight: BASE_HEIGHT,
     isPlaying: () => state === 'PLAYING',
     onReset: () => {
       window.GA.Audio.playReset();
       loadLevel(currentLevelIdx);
+      showFeedback('Chamber Reset');
     },
     onMute: () => {
       const muted = window.GA.Audio.toggleMute();
       btnMute.textContent = muted ? '🔇' : '🔊';
+      showFeedback(muted ? 'Audio Muted' : 'Audio Enabled');
+    },
+    onClick: (mx, my) => {
+      const point = { x: mx, y: my, w: 1, h: 1 };
+      for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i];
+        if (window.GA.Physics.aabbOverlap(point, b)) {
+          const dir = (b.x + b.w / 2) >= (player.x + player.w / 2) ? 1 : -1;
+          b.vx += dir * 240;
+          b.vy -= 60;
+          window.GA.Audio.playPlate();
+          showFeedback(`Nudged ${b.material === 'wood' ? 'Aether-Wood' : b.material === 'bronze' ? 'Bronze' : 'Stone'} Block`);
+          return;
+        }
+      }
+      // Click-to-step: move player toward clicked X
+      if (Math.abs(mx - (player.x + player.w / 2)) > 20) {
+        player.vx = mx > player.x ? player.speed * 0.85 : -player.speed * 0.85;
+        player.facing = mx > player.x ? 1 : -1;
+      }
     }
   });
 
@@ -293,6 +326,32 @@ window.GA = window.GA || {};
     }
     if (state !== 'PLAYING') return;
 
+    if (feedbackTimer > 0) feedbackTimer -= dt;
+
+    // Hover detection for interactive objects
+    hoveredObj = null;
+    hoveredLabel = '';
+    const ptr = window.GA.Controls.pointer;
+    if (ptr.inside) {
+      const pRect = { x: ptr.x, y: ptr.y, w: 1, h: 1 };
+      for (let i = 0; i < blocks.length; i++) {
+        if (window.GA.Physics.aabbOverlap(pRect, blocks[i])) {
+          hoveredObj = blocks[i];
+          hoveredLabel = blocks[i].material === 'wood' ? 'Aether-Wood (Floats) — Click to Nudge' : 'Heavy Block (Sinks) — Click to Nudge';
+          break;
+        }
+      }
+      if (!hoveredObj) {
+        for (let i = 0; i < plates.length; i++) {
+          if (window.GA.Physics.aabbOverlap(pRect, plates[i])) {
+            hoveredObj = plates[i];
+            hoveredLabel = plates[i].pressed ? 'Pressure Plate (Active)' : 'Pressure Plate (Weight Needed)';
+            break;
+          }
+        }
+      }
+    }
+
     // Active solids include closed/partially-open gates
     const activeSolids = solids.concat(gates.filter(g => g.openProgress < 0.85));
 
@@ -321,6 +380,7 @@ window.GA = window.GA || {};
         c.collected = true;
         window.GA.Audio.playCrystal();
         updateCrystalHUD();
+        showFeedback('Cyan Crystal Collected!');
       }
     }
 
@@ -358,6 +418,8 @@ window.GA = window.GA || {};
     R.drawCrystals(ctx, crystals, elapsed);
     R.drawPlayer(ctx, player);
     R.drawWater(ctx, waterZones, elapsed);
+    R.drawHighlight(ctx, hoveredObj, hoveredLabel, elapsed);
+    R.drawActionFeedback(ctx, feedbackMsg, feedbackTimer);
   }
 
   function loop(timestamp) {

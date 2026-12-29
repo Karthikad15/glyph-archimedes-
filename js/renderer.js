@@ -417,9 +417,55 @@ window.GA.Renderer = (function () {
     ctx.restore();
   }
 
+  function drawHighlight(ctx, obj, label, time) {
+    if (!obj) return;
+    ctx.save();
+    const pulse = 0.6 + 0.4 * Math.sin(time * 6);
+    ctx.strokeStyle = `rgba(56, 246, 255, ${pulse.toFixed(2)})`;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 4]);
+    ctx.strokeRect(obj.x - 4, obj.y - 4, obj.w + 8, obj.h + 8);
+    ctx.setLineDash([]);
+
+    if (label) {
+      ctx.font = '600 12px Segoe UI, sans-serif';
+      const tw = ctx.measureText(label).width + 14;
+      const lx = Math.max(8, Math.min(1200 - tw - 8, obj.x + obj.w / 2 - tw / 2));
+      const ly = Math.max(24, obj.y - 12);
+      ctx.fillStyle = 'rgba(11, 16, 44, 0.9)';
+      ctx.fillRect(lx, ly - 16, tw, 20);
+      ctx.strokeStyle = '#f4c95d';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(lx, ly - 16, tw, 20);
+      ctx.fillStyle = '#38f6ff';
+      ctx.fillText(label, lx + 7, ly - 2);
+    }
+    ctx.restore();
+  }
+
+  function drawActionFeedback(ctx, message, alpha) {
+    if (!message || alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, alpha);
+    ctx.font = '600 14px Segoe UI, sans-serif';
+    const tw = ctx.measureText(message).width + 24;
+    const x = 600 - tw / 2;
+    const y = 70;
+    ctx.fillStyle = 'rgba(11, 16, 44, 0.88)';
+    ctx.fillRect(x, y, tw, 28);
+    ctx.strokeStyle = '#38f6ff';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x, y, tw, 28);
+    ctx.fillStyle = '#f4c95d';
+    ctx.fillText(message, x + 12, y + 19);
+    ctx.restore();
+  }
+
   return {
     drawBackground,
     drawMainMenuScene,
+    drawHighlight,
+    drawActionFeedback,
     drawSolids,
     drawWater,
     drawBlocks,
