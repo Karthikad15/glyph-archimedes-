@@ -737,6 +737,21 @@ window.GA.Renderer = (function () {
       ctx.lineWidth = 2;
       ctx.strokeRect(s.x, s.y, s.w, s.h);
 
+      // Detection cone / warning indicator
+      const coneLen = 75;
+      const eyeY = s.y + 13;
+      const eyeStart = s.dir === 1 ? s.x + s.w : s.x;
+      const coneGrad = ctx.createLinearGradient(eyeStart, eyeY, eyeStart + s.dir * coneLen, eyeY);
+      coneGrad.addColorStop(0, 'rgba(255, 80, 80, 0.35)');
+      coneGrad.addColorStop(1, 'rgba(255, 80, 80, 0)');
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.moveTo(eyeStart, eyeY);
+      ctx.lineTo(eyeStart + s.dir * coneLen, eyeY - 18);
+      ctx.lineTo(eyeStart + s.dir * coneLen, eyeY + 18);
+      ctx.closePath();
+      ctx.fill();
+
       // Glowing warning eye
       const pulse = 0.65 + 0.35 * Math.sin(time * 8);
       ctx.shadowColor = '#ff4d4d';

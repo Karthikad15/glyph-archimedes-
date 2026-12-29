@@ -304,7 +304,7 @@ window.GA.Entities = (function () {
       this.dir = 1;
     }
 
-    update(dt) {
+    update(dt, blocks = []) {
       this.x += this.dir * this.speed * dt;
       if (this.x <= this.xMin) {
         this.x = this.xMin;
@@ -312,6 +312,15 @@ window.GA.Entities = (function () {
       } else if (this.x + this.w >= this.xMax) {
         this.x = this.xMax - this.w;
         this.dir = -1;
+      }
+
+      // Predictably turn around if a pushable block is in the patrol path
+      for (let i = 0; i < blocks.length; i++) {
+        if (window.GA.Physics.aabbOverlap(this, blocks[i])) {
+          this.dir *= -1;
+          this.x += this.dir * 6;
+          break;
+        }
       }
     }
   }

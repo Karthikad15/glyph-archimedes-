@@ -623,7 +623,7 @@ window.GA = window.GA || {};
       bridges[i].update(dt);
     }
     for (let i = 0; i < sentries.length; i++) {
-      sentries[i].update(dt);
+      sentries[i].update(dt, blocks);
     }
 
     const anyScrewActive = screws.some(sc => sc.active);
