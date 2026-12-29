@@ -247,6 +247,9 @@ window.GA.Levels = [
       { x: 140, y: 560, w: 48, h: 48, material: 'stone' },
       { x: 220, y: 560, w: 54, h: 54, material: 'wood' }
     ],
+    sandBlockages: [
+      { id: 'obeliskSand', x: 270, y: 550, w: 38, h: 70 }
+    ],
     plates: [
       { x: 440, y: 670, w: 80, targetId: 'obeliskGate' }
     ],
