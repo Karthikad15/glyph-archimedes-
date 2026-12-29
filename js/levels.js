@@ -84,7 +84,7 @@ window.GA.Levels = [
     id: 1,
     name: 'II. Golden Aqueducts',
     difficulty: 'APPRENTICE',
-    subtitle: 'Heavy stone sinks to press submerged plates; Aether-Wood floats.',
+    subtitle: 'Route water through both aqueducts, sink the stone onto the plate, and open the bronze gate.',
     playerStart: { x: 70, y: 500 },
     portal: { x: 1090, y: 480, w: 54, h: 80 },
     solids: [
@@ -96,14 +96,20 @@ window.GA.Levels = [
       { x: 1200, y: 0, w: 20, h: 720 }
     ],
     waterZones: [
-      { x: 320, y: 545, w: 320, h: 125 },
-      { x: 640, y: 530, w: 180, h: 30 } // upper outlet basin
+      { x: 320, y: 545, w: 320, h: 125, flowDir: 1 }, // lower aqueduct spring
+      { x: 640, y: 530, w: 180, h: 30 },              // mid aqueduct channel
+      { x: 840, y: 310, w: 140, h: 30 }               // upper temple reservoir
     ],
     screws: [
-      { id: 'aqueductScrew', x: 605, y: 420, w: 42, h: 150, active: false, sourceIdx: 0, targetIdx: 1, transferRate: 26, minSourceH: 30, maxTargetH: 130 }
+      { id: 'aqueductScrew1', x: 605, y: 420, w: 42, h: 150, active: false, sourceIdx: 0, targetIdx: 1, transferRate: 26, minSourceH: 30, maxTargetH: 130 },
+      { id: 'aqueductScrew2', x: 795, y: 310, w: 42, h: 220, active: false, sourceIdx: 1, targetIdx: 2, transferRate: 22, minSourceH: 20, maxTargetH: 90 }
     ],
     pipes: [
-      { id: 'aqueductPipe', x1: 645, y1: 435, x2: 730, y2: 530, connected: false }
+      { id: 'aqueductPipe1', x1: 645, y1: 435, x2: 730, y2: 530, connected: false },
+      { id: 'aqueductPipe2', x1: 835, y1: 325, x2: 910, y2: 340, connected: true }
+    ],
+    diverters: [
+      { id: 'aqueductDiverter', x: 545, y: 518, w: 42, h: 42, route: 'A', screwId: 'aqueductScrew1', targetA: 1, targetB: 2 }
     ],
     blocks: [
       { x: 190, y: 500, w: 48, h: 48, material: 'stone' },
