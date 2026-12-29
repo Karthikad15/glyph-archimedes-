@@ -1,5 +1,45 @@
 window.GA = window.GA || {};
 
+window.GA.TutorialLevel = {
+  id: -1,
+  name: 'Tutorial: Codex of Archimedes',
+  difficulty: 'TRAINING',
+  subtitle: 'Click the Pipe Junction, activate the Pump, and collect the Crystal!',
+  playerStart: { x: 70, y: 540 },
+  portal: { x: 1080, y: 480, w: 54, h: 80 },
+  solids: [
+    { x: 0, y: 600, w: 360, h: 120 },
+    { x: 360, y: 670, w: 280, h: 50 },
+    { x: 640, y: 560, w: 560, h: 160 },
+    { x: 860, y: 340, w: 340, h: 90 },
+    { x: -20, y: 0, w: 20, h: 720 },
+    { x: 1200, y: 0, w: 20, h: 720 }
+  ],
+  waterZones: [
+    { x: 360, y: 575, w: 280, h: 95 },
+    { x: 640, y: 530, w: 180, h: 30 }
+  ],
+  blocks: [
+    { x: 220, y: 540, w: 52, h: 52, material: 'wood' },
+    { x: 740, y: 500, w: 48, h: 48, material: 'stone' }
+  ],
+  plates: [
+    { x: 800, y: 550, w: 70, targetId: 'tutGate' }
+  ],
+  gates: [
+    { id: 'tutGate', x: 880, y: 430, w: 28, h: 130, openOffsetY: -125 }
+  ],
+  screws: [
+    { id: 'tutScrew', x: 605, y: 420, w: 42, h: 150, active: false, sourceIdx: 0, targetIdx: 1, transferRate: 28, minSourceH: 30, maxTargetH: 130 }
+  ],
+  pipes: [
+    { id: 'tutPipe', x1: 645, y1: 435, x2: 730, y2: 530, connected: false }
+  ],
+  crystals: [
+    { x: 990, y: 500 }
+  ]
+};
+
 window.GA.Levels = [
   {
     id: 0,

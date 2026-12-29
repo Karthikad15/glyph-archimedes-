@@ -229,7 +229,7 @@ window.GA = window.GA || {};
 
   function loadLevel(idx) {
     currentLevelIdx = idx;
-    const lvl = window.GA.Levels[idx];
+    const lvl = idx === -1 ? window.GA.TutorialLevel : window.GA.Levels[idx];
     const E = window.GA.Entities;
 
     player = new E.Player(lvl.playerStart.x, lvl.playerStart.y);
@@ -964,8 +964,9 @@ window.GA = window.GA || {};
   btnVictoryMenu.addEventListener('click', showMainMenu);
 
   btnTutorial.addEventListener('click', () => {
-    titleScreen.classList.add('hidden');
-    tutorialScreen.classList.remove('hidden');
+    loadLevel(-1);
+    showPlayingUI();
+    showFeedback('Tutorial: Connect Pipe, Activate Pump & Open Gate!');
   });
   btnCloseTutorial.addEventListener('click', showMainMenu);
 
@@ -1745,6 +1746,10 @@ window.GA = window.GA || {};
     const allCollected = crystals.every(c => c.collected);
     if (allCollected && window.GA.Physics.aabbOverlap(player, portal)) {
       window.GA.Audio.playPortal();
+      if (currentLevelIdx === -1) {
+        showMainMenu();
+        return;
+      }
       markChamberCompleted(currentLevelIdx);
       if (currentLevelIdx + 1 >= window.GA.Levels.length) {
         hud.classList.add('hidden');
