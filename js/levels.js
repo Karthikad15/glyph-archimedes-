@@ -1,0 +1,164 @@
+window.GA = window.GA || {};
+
+window.GA.Levels = [
+  {
+    id: 0,
+    name: 'I. Forgotten Oasis',
+    subtitle: 'Push the Aether-Wood block into the turquoise basin to float across.',
+    playerStart: { x: 80, y: 540 },
+    portal: { x: 1080, y: 420, w: 54, h: 80 },
+    solids: [
+      { x: 0, y: 600, w: 360, h: 120 },
+      { x: 360, y: 670, w: 360, h: 50 }, // basin floor
+      { x: 720, y: 560, w: 220, h: 160 },
+      { x: 940, y: 500, w: 260, h: 220 },
+      // Left & right walls
+      { x: -20, y: 0, w: 20, h: 720 },
+      { x: 1200, y: 0, w: 20, h: 720 }
+    ],
+    waterZones: [
+      { x: 360, y: 575, w: 360, h: 95 }
+    ],
+    blocks: [
+      { x: 240, y: 540, w: 56, h: 56, material: 'wood' }
+    ],
+    plates: [],
+    gates: [],
+    crystals: [
+      { x: 520, y: 510 },
+      { x: 820, y: 500 },
+      { x: 1020, y: 440 }
+    ]
+  },
+  {
+    id: 1,
+    name: 'II. Golden Aqueducts',
+    subtitle: 'Heavy stone sinks to press submerged plates; Aether-Wood floats.',
+    playerStart: { x: 70, y: 500 },
+    portal: { x: 1090, y: 480, w: 54, h: 80 },
+    solids: [
+      { x: 0, y: 560, w: 320, h: 160 },
+      { x: 320, y: 670, w: 320, h: 50 }, // deep aqueduct basin
+      { x: 640, y: 560, w: 560, h: 160 },
+      { x: 860, y: 340, w: 340, h: 90 }, // upper ceiling holding gate
+      { x: -20, y: 0, w: 20, h: 720 },
+      { x: 1200, y: 0, w: 20, h: 720 }
+    ],
+    waterZones: [
+      { x: 320, y: 545, w: 320, h: 125 }
+    ],
+    blocks: [
+      { x: 190, y: 500, w: 48, h: 48, material: 'stone' },
+      { x: 260, y: 500, w: 52, h: 52, material: 'wood' }
+    ],
+    plates: [
+      { x: 440, y: 660, w: 80, targetId: 'gate1' }
+    ],
+    gates: [
+      { id: 'gate1', x: 880, y: 430, w: 28, h: 130, openOffsetY: -125 }
+    ],
+    crystals: [
+      { x: 465, y: 470 },
+      { x: 760, y: 500 },
+      { x: 1010, y: 500 }
+    ]
+  },
+  {
+    id: 2,
+    name: 'III. Guardian Citadel',
+    subtitle: 'Ascend the bronze-gated tiers of the Guardian Citadel.',
+    playerStart: { x: 70, y: 580 },
+    portal: { x: 1080, y: 170, w: 54, h: 80 },
+    solids: [
+      { x: 0, y: 640, w: 1200, h: 80 },
+      { x: 260, y: 510, w: 220, h: 28 },
+      { x: 560, y: 400, w: 240, h: 28 },
+      { x: 860, y: 250, w: 340, h: 30 },
+      { x: 860, y: 80, w: 340, h: 40 },
+      { x: -20, y: 0, w: 20, h: 720 },
+      { x: 1200, y: 0, w: 20, h: 720 }
+    ],
+    waterZones: [],
+    blocks: [
+      { x: 650, y: 340, w: 48, h: 48, material: 'bronze' }
+    ],
+    plates: [
+      { x: 340, y: 630, w: 70, targetId: 'citadelGate' }
+    ],
+    gates: [
+      { id: 'citadelGate', x: 880, y: 120, w: 28, h: 130, openOffsetY: -115 }
+    ],
+    crystals: [
+      { x: 350, y: 455 },
+      { x: 670, y: 345 },
+      { x: 990, y: 195 }
+    ]
+  },
+  {
+    id: 3,
+    name: 'IV. Shattered Labyrinth',
+    subtitle: 'Navigate floating ruins and twin basins above the twilight abyss.',
+    playerStart: { x: 60, y: 480 },
+    portal: { x: 1090, y: 240, w: 54, h: 80 },
+    solids: [
+      { x: 0, y: 540, w: 240, h: 180 },
+      { x: 240, y: 660, w: 280, h: 60 },
+      { x: 520, y: 520, w: 200, h: 200 },
+      { x: 720, y: 660, w: 240, h: 60 },
+      { x: 960, y: 320, w: 240, h: 400 },
+      { x: 760, y: 410, w: 160, h: 26 },
+      { x: -20, y: 0, w: 20, h: 720 },
+      { x: 1200, y: 0, w: 20, h: 720 }
+    ],
+    waterZones: [
+      { x: 240, y: 530, w: 280, h: 130 },
+      { x: 720, y: 530, w: 240, h: 130 }
+    ],
+    blocks: [
+      { x: 150, y: 480, w: 54, h: 54, material: 'wood' },
+      { x: 600, y: 460, w: 50, h: 50, material: 'wood' }
+    ],
+    plates: [],
+    gates: [],
+    crystals: [
+      { x: 370, y: 460 },
+      { x: 610, y: 450 },
+      { x: 830, y: 350 }
+    ]
+  },
+  {
+    id: 4,
+    name: 'V. Eternal Obelisk',
+    subtitle: 'Harmonize weight, buoyancy, and bronze to awaken the Eternal Obelisk.',
+    playerStart: { x: 60, y: 560 },
+    portal: { x: 1085, y: 150, w: 58, h: 86 },
+    solids: [
+      { x: 0, y: 620, w: 300, h: 100 },
+      { x: 300, y: 680, w: 340, h: 40 },
+      { x: 640, y: 560, w: 200, h: 160 },
+      { x: 840, y: 420, w: 180, h: 300 },
+      { x: 1020, y: 236, w: 180, h: 484 },
+      { x: 960, y: 70, w: 240, h: 40 },
+      { x: -20, y: 0, w: 20, h: 720 },
+      { x: 1200, y: 0, w: 20, h: 720 }
+    ],
+    waterZones: [
+      { x: 300, y: 560, w: 340, h: 120 }
+    ],
+    blocks: [
+      { x: 140, y: 560, w: 48, h: 48, material: 'stone' },
+      { x: 220, y: 560, w: 54, h: 54, material: 'wood' }
+    ],
+    plates: [
+      { x: 440, y: 670, w: 80, targetId: 'obeliskGate' }
+    ],
+    gates: [
+      { id: 'obeliskGate', x: 1030, y: 110, w: 28, h: 126, openOffsetY: -120 }
+    ],
+    crystals: [
+      { x: 465, y: 490 },
+      { x: 730, y: 500 },
+      { x: 915, y: 360 }
+    ]
+  }
+];

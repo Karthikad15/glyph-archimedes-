@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glyph Archimedes — Celestial Physics Puzzle Adventure</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas" width="1200" height="720"></canvas>
+
+    <!-- Top HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="chamber-badge">
+          <span class="chamber-label">CHAMBER</span>
+          <span id="hud-chamber-name">I. Forgotten Oasis</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="crystal-counter">
+          <span class="crystal-icon">◆</span>
+          <span id="hud-crystals">0 / 3</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-chambers" class="hud-btn" title="Select Chamber">Chambers</button>
+        <button id="btn-reset" class="hud-btn" title="Reset Chamber (R)">Reset</button>
+        <button id="btn-mute" class="hud-btn" title="Toggle Sound (M)">🔊</button>
+      </div>
+    </div>
+
+    <!-- Bottom Controls Hint -->
+    <div id="controls-hint" class="hidden">
+      <span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> Move &amp; Push</span>
+      <span><kbd>W</kbd> / <kbd>Space</kbd> Jump / Swim</span>
+      <span><kbd>R</kbd> Reset Chamber</span>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <div id="title-screen" class="overlay">
+      <div class="overlay-card">
+        <div class="celestial-crest">◈</div>
+        <h1>GLYPH ARCHIMEDES</h1>
+        <p class="subtitle">A Celestial Physics Puzzle Adventure</p>
+        <p class="lore">
+          Awaken the ancient bronze mechanisms, harness the buoyancy of turquoise waters,
+          and gather the glowing cyan crystals across five forgotten chambers.
+        </p>
+        <button id="btn-start" class="primary-btn">Enter the Oasis</button>
+        <button id="btn-select-title" class="secondary-btn">Select Chamber</button>
+      </div>
+    </div>
+
+    <!-- Chamber Select Overlay -->
+    <div id="chamber-select" class="overlay hidden">
+      <div class="overlay-card wide">
+        <h2>Celestial Chambers</h2>
+        <div id="chamber-list" class="chamber-grid"></div>
+        <button id="btn-close-chambers" class="secondary-btn">Back</button>
+      </div>
+    </div>
+
+    <!-- Chamber Complete Overlay -->
+    <div id="chamber-complete" class="overlay hidden">
+      <div class="overlay-card">
+        <div class="celestial-crest">✦</div>
+        <h2 id="complete-title">Chamber Harmonized</h2>
+        <p id="complete-desc">The ancient mechanism resonates with cyan light.</p>
+        <button id="btn-next-chamber" class="primary-btn">Next Chamber</button>
+      </div>
+    </div>
+
+    <!-- Victory Overlay -->
+    <div id="victory-screen" class="overlay hidden">
+      <div class="overlay-card">
+        <div class="celestial-crest">❖</div>
+        <h1>ETERNAL OBELISK AWAKENED</h1>
+        <p class="lore">
+          You have mastered the laws of weight, water, and bronze across all five celestial chambers.
+          The twilight sky shines with the restored light of Archimedes.
+        </p>
+        <button id="btn-play-again" class="primary-btn">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts in dependency order (works via file:// and HTTP) -->
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/entities.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>

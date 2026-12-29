@@ -1,0 +1,203 @@
+window.GA = window.GA || {};
+
+window.GA.Entities = (function () {
+  class Player {
+    constructor(x, y) {
+      this.x = x;
+      this.y = y;
+      this.w = 30;
+      this.h = 44;
+      this.vx = 0;
+      this.vy = 0;
+      this.density = 0.92; // slightly buoyant in water
+      this.onGround = false;
+      this.inWater = false;
+      this.wasInWater = false;
+      this.facing = 1;
+      this.speed = 290;
+      this.jumpForce = 560;
+      this.animTime = 0;
+    }
+
+    update(input, waterZones, solids, blocks, dt) {
+      const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+      if (moveDir !== 0) {
+        this.facing = moveDir;
+        this.vx = moveDir * this.speed;
+        this.animTime += dt * 10;
+      } else {
+        this.vx *= Math.pow(0.75, dt * 60);
+        if (Math.abs(this.vx) < 4) this.vx = 0;
+      }
+
+      if (input.jump) {
+        if (this.onGround) {
+          this.vy = -this.jumpForce;
+          this.onGround = false;
+          window.GA.Audio.playJump();
+        } else if (this.inWater) {
+          // Swim upward gently
+          this.vy = Math.max(this.vy - 950 * dt, -260);
+        }
+      }
+
+      window.GA.Physics.applyForces(this, waterZones, dt);
+
+      if (this.inWater && !this.wasInWater) {
+        window.GA.Audio.playSplash();
+      }
+      this.wasInWater = this.inWater;
+
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      this.onGround = false;
+
+      // Resolve against static solids & closed gates
+      for (let i = 0; i < solids.length; i++) {
+        window.GA.Physics.resolveStaticAABB(this, solids[i]);
+      }
+
+      // Interact / push blocks
+      for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i];
+        if (!window.GA.Physics.aabbOverlap(this, b)) continue;
+
+        const overlapTop = (this.y + this.h) - b.y;
+        const overlapBottom = (b.y + b.h) - this.y;
+        const overlapLeft = (this.x + this.w) - b.x;
+        const overlapRight = (b.x + b.w) - this.x;
+        const minOverlap = Math.min(overlapTop, overlapBottom, overlapLeft, overlapRight);
+
+        if (minOverlap === overlapTop && this.vy >= 0) {
+          this.y = b.y - this.h;
+          this.vy = b.vy;
+          this.onGround = true;
+        } else if (minOverlap === overlapBottom && this.vy < 0) {
+          this.y = b.y + b.h;
+          this.vy = 0;
+        } else if (minOverlap === overlapLeft) {
+          b.vx += (b.pushSpeed || 140) * dt * 12;
+          this.x = b.x - this.w;
+        } else if (minOverlap === overlapRight) {
+          b.vx -= (b.pushSpeed || 140) * dt * 12;
+          this.x = b.x + b.w;
+        }
+      }
+    }
+  }
+
+  class Block {
+    constructor(x, y, w, h, material = 'wood') {
+      this.x = x;
+      this.y = y;
+      this.w = w;
+      this.h = h;
+      this.vx = 0;
+      this.vy = 0;
+      this.material = material; // 'wood' (floats), 'stone' (sinks), 'bronze' (sinks, heavy)
+      this.density = material === 'wood' ? 0.45 : material === 'bronze' ? 3.0 : 2.2;
+      this.pushSpeed = material === 'wood' ? 180 : 125;
+      this.onGround = false;
+      this.inWater = false;
+      this.wasInWater = false;
+    }
+
+    update(waterZones, solids, dt) {
+      window.GA.Physics.applyForces(this, waterZones, dt);
+
+      if (this.inWater && !this.wasInWater) {
+        window.GA.Audio.playSplash();
+      }
+      this.wasInWater = this.inWater;
+
+      this.vx *= Math.pow(0.8, dt * 60);
+      if (Math.abs(this.vx) < 2) this.vx = 0;
+
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      this.onGround = false;
+
+      for (let i = 0; i < solids.length; i++) {
+        window.GA.Physics.resolveStaticAABB(this, solids[i]);
+      }
+    }
+  }
+
+  class PressurePlate {
+    constructor(x, y, w, targetId) {
+      this.x = x;
+      this.y = y;
+      this.w = w;
+      this.h = 10;
+      this.targetId = targetId;
+      this.pressed = false;
+      this.wasPressed = false;
+    }
+
+    update(player, blocks) {
+      let active = false;
+      const triggerBox = { x: this.x, y: this.y - 6, w: this.w, h: this.h + 6 };
+
+      if (window.GA.Physics.aabbOverlap(player, triggerBox)) {
+        active = true;
+      }
+      for (let i = 0; i < blocks.length; i++) {
+        if (window.GA.Physics.aabbOverlap(blocks[i], triggerBox)) {
+          active = true;
+          break;
+        }
+      }
+
+      this.pressed = active;
+      if (this.pressed && !this.wasPressed) {
+        window.GA.Audio.playPlate();
+      }
+      this.wasPressed = this.pressed;
+    }
+  }
+
+  class BronzeGate {
+    constructor(id, x, y, w, h, openOffsetY = -120) {
+      this.id = id;
+      this.baseX = x;
+      this.baseY = y;
+      this.x = x;
+      this.y = y;
+      this.w = w;
+      this.h = h;
+      this.openOffsetY = openOffsetY;
+      this.openProgress = 0; // 0 = closed, 1 = open
+      this.wasOpen = false;
+    }
+
+    update(isOpen, dt) {
+      const target = isOpen ? 1 : 0;
+      if (isOpen && !this.wasOpen) {
+        window.GA.Audio.playGate();
+      }
+      this.wasOpen = isOpen;
+
+      this.openProgress += (target - this.openProgress) * Math.min(1, dt * 6);
+      this.y = this.baseY + this.openOffsetY * this.openProgress;
+    }
+  }
+
+  class Crystal {
+    constructor(x, y) {
+      this.x = x;
+      this.y = y;
+      this.w = 24;
+      this.h = 30;
+      this.collected = false;
+      this.bobPhase = Math.random() * Math.PI * 2;
+    }
+  }
+
+  return {
+    Player,
+    Block,
+    PressurePlate,
+    BronzeGate,
+    Crystal
+  };
+})();
