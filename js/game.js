@@ -21,6 +21,8 @@ window.GA = window.GA || {};
   const creditsScreen = document.getElementById('credits-screen');
   const showcaseBanner = document.getElementById('showcase-banner');
   const showcaseLabel = document.getElementById('showcase-label');
+  const mechanismConsole = document.getElementById('mechanism-console');
+  const consoleItems = document.getElementById('console-items');
 
   const btnStart = document.getElementById('btn-start');
   const btnShowcase = document.getElementById('btn-showcase');
@@ -258,6 +260,7 @@ window.GA = window.GA || {};
     hideAllOverlays();
     hud.classList.add('hidden');
     controlsHint.classList.add('hidden');
+    mechanismConsole.classList.add('hidden');
     titleScreen.classList.remove('hidden');
     state = 'TITLE';
   }
@@ -266,7 +269,82 @@ window.GA = window.GA || {};
     hideAllOverlays();
     hud.classList.remove('hidden');
     controlsHint.classList.remove('hidden');
+    mechanismConsole.classList.remove('hidden');
     state = 'PLAYING';
+    updateMechanismConsole();
+  }
+
+  function updateMechanismConsole() {
+    if (!consoleItems) return;
+    const rows = [];
+
+    screws.forEach((sc, idx) => {
+      rows.push({
+        label: `Pump ${idx + 1}`,
+        status: sc.active ? 'ACTIVE' : 'IDLE',
+        cls: sc.active ? 'on' : 'off',
+        onClick: () => {
+          sc.active = !sc.active;
+          window.GA.Audio.playGate();
+          showFeedback(sc.active ? 'Archimedes Screw Activated!' : 'Archimedes Screw Deactivated');
+          updateMechanismConsole();
+        }
+      });
+    });
+
+    pipes.forEach((p, idx) => {
+      rows.push({
+        label: `Pipe ${idx + 1}`,
+        status: p.flowing ? 'FLOWING' : p.connected ? 'READY' : 'OPEN',
+        cls: p.flowing ? 'on' : p.connected ? 'off' : 'warn',
+        onClick: () => {
+          p.connected = !p.connected;
+          window.GA.Audio.playPlate();
+          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
+          updateMechanismConsole();
+        }
+      });
+    });
+
+    diverters.forEach((d, idx) => {
+      rows.push({
+        label: `Diverter ${idx + 1}`,
+        status: `ROUTE ${d.route}`,
+        cls: 'on',
+        onClick: () => {
+          d.route = d.route === 'A' ? 'B' : 'A';
+          const sc = screws.find(s => s.id === d.screwId);
+          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
+          window.GA.Audio.playGate();
+          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
+          updateMechanismConsole();
+        }
+      });
+    });
+
+    gates.forEach((g, idx) => {
+      const isOpen = g.openProgress > 0.5;
+      rows.push({
+        label: `Bronze Gate ${idx + 1}`,
+        status: isOpen ? 'OPEN' : 'SEALED',
+        cls: isOpen ? 'on' : 'off',
+        onClick: () => showFeedback(isOpen ? 'Gate is Open' : 'Weight a Pressure Plate to Open')
+      });
+    });
+
+    if (rows.length === 0) {
+      mechanismConsole.classList.add('hidden');
+      return;
+    }
+    mechanismConsole.classList.remove('hidden');
+    consoleItems.innerHTML = '';
+    rows.forEach(r => {
+      const div = document.createElement('div');
+      div.className = 'console-row';
+      div.innerHTML = `<span>${r.label}</span><span class="console-led ${r.cls}">${r.status}</span>`;
+      div.addEventListener('click', r.onClick);
+      consoleItems.appendChild(div);
+    });
   }
 
   function buildRelicGallery() {
