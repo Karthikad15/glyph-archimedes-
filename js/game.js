@@ -8,7 +8,17 @@ window.GA = window.GA || {};
   const hud = document.getElementById('hud');
   const controlsHint = document.getElementById('controls-hint');
   const hudChamberName = document.getElementById('hud-chamber-name');
+  const hudDifficulty = document.getElementById('hud-difficulty');
   const hudCrystals = document.getElementById('hud-crystals');
+  const hudWaterFill = document.getElementById('hud-water-fill');
+  const objectivesPanel = document.getElementById('objectives-panel');
+  const objectivesList = document.getElementById('objectives-list');
+  const pauseScreen = document.getElementById('pause-screen');
+  const btnHint = document.getElementById('btn-hint');
+  const btnPause = document.getElementById('btn-pause');
+  const btnResume = document.getElementById('btn-resume');
+  const btnPauseRestart = document.getElementById('btn-pause-restart');
+  const btnPauseMenu = document.getElementById('btn-pause-menu');
 
   const titleScreen = document.getElementById('title-screen');
   const chamberSelect = document.getElementById('chamber-select');
@@ -236,12 +246,47 @@ window.GA = window.GA || {};
     portal = { ...lvl.portal };
 
     hudChamberName.textContent = lvl.name;
+    if (hudDifficulty) hudDifficulty.textContent = lvl.difficulty || 'INITIATE';
     updateCrystalHUD();
+    updateObjectivesHUD();
+    updateWaterProgressHUD();
   }
 
-  function updateCrystalHUD() {
-    const collected = crystals.filter(c => c.collected).length;
-    hudCrystals.textContent = `${collected} / ${crystals.length}`;
+  function updateWaterProgressHUD() {
+    if (!hudWaterFill) return;
+    if (screws.length === 0) {
+      hudWaterFill.style.width = '100%';
+      return;
+    }
+    const sc = screws[0];
+    const dst = waterZones[sc.targetIdx];
+    const pct = dst ? Math.min(100, Math.round((dst.h / sc.maxTargetH) * 100)) : 0;
+    hudWaterFill.style.width = `${pct}%`;
+  }
+
+  function updateObjectivesHUD() {
+    if (!objectivesList) return;
+    const items = [];
+    const col = crystals.filter(c => c.collected).length;
+    items.push({ text: `Collect Cyan Crystals (${col}/${crystals.length})`, done: col === crystals.length });
+
+    if (sandBlockages.length > 0) {
+      const cleared = sandBlockages.every(sb => sb.cleared);
+      items.push({ text: 'Clear Sand Blockage', done: cleared });
+    }
+    if (gates.length > 0) {
+      const open = gates.every(g => g.openProgress > 0.5);
+      items.push({ text: 'Open Bronze Gate', done: open });
+    }
+    items.push({ text: 'Enter Awakened Portal', done: false });
+
+    objectivesList.innerHTML = '';
+    items.forEach(it => {
+      const div = document.createElement('div');
+      div.className = `obj-row${it.done ? ' done' : ''}`;
+      div.innerHTML = `<span>${it.done ? '✓' : '○'}</span><span>${it.text}</span>`;
+      objectivesList.appendChild(div);
+    });
   }
 
   function hideAllOverlays() {
@@ -254,6 +299,7 @@ window.GA = window.GA || {};
     settingsScreen.classList.add('hidden');
     creditsScreen.classList.add('hidden');
     showcaseBanner.classList.add('hidden');
+    pauseScreen.classList.add('hidden');
   }
 
   function showMainMenu() {
@@ -261,6 +307,7 @@ window.GA = window.GA || {};
     hud.classList.add('hidden');
     controlsHint.classList.add('hidden');
     mechanismConsole.classList.add('hidden');
+    objectivesPanel.classList.add('hidden');
     titleScreen.classList.remove('hidden');
     state = 'TITLE';
   }
@@ -270,8 +317,10 @@ window.GA = window.GA || {};
     hud.classList.remove('hidden');
     controlsHint.classList.remove('hidden');
     mechanismConsole.classList.remove('hidden');
+    objectivesPanel.classList.remove('hidden');
     state = 'PLAYING';
     updateMechanismConsole();
+    updateObjectivesHUD();
   }
 
   function updateMechanismConsole() {
@@ -885,7 +934,32 @@ window.GA = window.GA || {};
     state = 'SHOWCASE';
   });
 
-  btnExitShowcase.addEventListener('click', showMainMenu);
+  btnHint.addEventListener('click', () => {
+    if (state === 'PLAYING') {
+      showFeedback(window.GA.Levels[currentLevelIdx].subtitle);
+    }
+  });
+
+  btnPause.addEventListener('click', () => {
+    if (state === 'PLAYING') {
+      pauseScreen.classList.remove('hidden');
+      state = 'PAUSED';
+    }
+  });
+
+  btnResume.addEventListener('click', () => {
+    if (state === 'PAUSED') {
+      pauseScreen.classList.add('hidden');
+      state = 'PLAYING';
+    }
+  });
+
+  btnPauseRestart.addEventListener('click', () => {
+    loadLevel(currentLevelIdx);
+    showPlayingUI();
+  });
+
+  btnPauseMenu.addEventListener('click', showMainMenu);
   btnMenuHud.addEventListener('click', showMainMenu);
   btnVictoryMenu.addEventListener('click', showMainMenu);
 
@@ -1579,7 +1653,8 @@ window.GA = window.GA || {};
       }
     }
 
-    // Collect crystals
+    updateWaterProgressHUD();
+    updateObjectivesHUD();
     for (let i = 0; i < crystals.length; i++) {
       const c = crystals[i];
       if (!c.collected && window.GA.Physics.aabbOverlap(player, c)) {

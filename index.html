@@ -14,7 +14,7 @@
     <div id="hud" class="hidden">
       <div class="hud-left">
         <div class="chamber-badge">
-          <span class="chamber-label">CHAMBER</span>
+          <span class="chamber-label">CHAMBER • <span id="hud-difficulty">INITIATE</span></span>
           <span id="hud-chamber-name">I. Forgotten Oasis</span>
         </div>
       </div>
@@ -24,12 +24,18 @@
           <span class="crystal-icon">◆</span>
           <span id="hud-crystals">0 / 3</span>
         </div>
+        <div class="water-meter" title="Aqueduct Water Progress">
+          <span class="water-label">💧</span>
+          <div class="water-bar-bg"><div id="hud-water-fill" class="water-bar-fill"></div></div>
+        </div>
       </div>
 
       <div class="hud-right">
-        <button id="btn-menu-hud" class="hud-btn" title="Main Menu">Menu</button>
-        <button id="btn-chambers" class="hud-btn" title="Select Chamber">Chambers</button>
+        <button id="btn-hint" class="hud-btn" title="Chamber Hint">Hint</button>
+        <button id="btn-pause" class="hud-btn" title="Pause Game">Pause</button>
         <button id="btn-reset" class="hud-btn" title="Reset Chamber (R)">Reset</button>
+        <button id="btn-chambers" class="hud-btn" title="Select Chamber">Chambers</button>
+        <button id="btn-menu-hud" class="hud-btn" title="Main Menu">Menu</button>
         <button id="btn-mute" class="hud-btn" title="Toggle Sound (M)">🔊</button>
       </div>
     </div>
@@ -44,6 +50,24 @@
     <div id="mechanism-console" class="hidden">
       <div class="console-header">◈ MECHANISM CONSOLE</div>
       <div id="console-items" class="console-items"></div>
+    </div>
+
+    <!-- Live Objectives Checklist -->
+    <div id="objectives-panel" class="hidden">
+      <div class="console-header">✦ OBJECTIVES</div>
+      <div id="objectives-list" class="console-items"></div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-screen" class="overlay hidden">
+      <div class="overlay-card">
+        <div class="celestial-crest">⏸</div>
+        <h2>CHAMBER PAUSED</h2>
+        <p class="lore">Time stands still within the celestial temple.</p>
+        <button id="btn-resume" class="primary-btn">Resume</button>
+        <button id="btn-pause-restart" class="secondary-btn">Restart Chamber</button>
+        <button id="btn-pause-menu" class="secondary-btn">Main Menu</button>
+      </div>
     </div>
 
     <!-- Bottom Controls Hint -->

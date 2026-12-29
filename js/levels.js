@@ -4,7 +4,8 @@ window.GA.Levels = [
   {
     id: 0,
     name: 'I. Forgotten Oasis',
-    subtitle: 'Push the Aether-Wood block into the turquoise basin to float across.',
+    difficulty: 'INITIATE',
+    subtitle: 'Clear the sand blockage and push the Aether-Wood block into the turquoise basin.',
     playerStart: { x: 80, y: 540 },
     portal: { x: 1080, y: 420, w: 54, h: 80 },
     solids: [
@@ -36,6 +37,7 @@ window.GA.Levels = [
   {
     id: 1,
     name: 'II. Golden Aqueducts',
+    difficulty: 'APPRENTICE',
     subtitle: 'Heavy stone sinks to press submerged plates; Aether-Wood floats.',
     playerStart: { x: 70, y: 500 },
     portal: { x: 1090, y: 480, w: 54, h: 80 },
@@ -76,6 +78,7 @@ window.GA.Levels = [
   {
     id: 2,
     name: 'III. Guardian Citadel',
+    difficulty: 'ADEPT',
     subtitle: 'Ascend the bronze-gated tiers of the Guardian Citadel.',
     playerStart: { x: 70, y: 580 },
     portal: { x: 1080, y: 170, w: 54, h: 80 },
@@ -107,6 +110,7 @@ window.GA.Levels = [
   {
     id: 3,
     name: 'IV. Shattered Labyrinth',
+    difficulty: 'MASTER',
     subtitle: 'Navigate floating ruins and twin basins above the twilight abyss.',
     playerStart: { x: 60, y: 480 },
     portal: { x: 1090, y: 240, w: 54, h: 80 },
@@ -139,6 +143,7 @@ window.GA.Levels = [
   {
     id: 4,
     name: 'V. Eternal Obelisk',
+    difficulty: 'GRANDMASTER',
     subtitle: 'Harmonize weight, buoyancy, and bronze to awaken the Eternal Obelisk.',
     playerStart: { x: 60, y: 560 },
     portal: { x: 1085, y: 150, w: 58, h: 86 },
