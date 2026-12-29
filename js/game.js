@@ -90,6 +90,7 @@ window.GA = window.GA || {};
   let sentries = [];
   let bridges = [];
   let windZones = [];
+  let relic = null;
   let portal = null;
 
   let lastTime = 0;
@@ -104,20 +105,60 @@ window.GA = window.GA || {};
     feedbackTimer = 1.8;
   }
 
+  const ROYAL_ACHIEVEMENTS = [
+    { id: 'oasis_clear', name: 'Oasis Initiate', desc: 'Complete Chamber I' },
+    { id: 'aqueduct_master', name: 'Aqueduct Engineer', desc: 'Complete Chamber II' },
+    { id: 'citadel_clear', name: 'Citadel Pathfinder', desc: 'Complete Chamber III' },
+    { id: 'labyrinth_clear', name: 'Labyrinth Survivor', desc: 'Complete Chamber IV' },
+    { id: 'obelisk_awakened', name: 'Eternal Architect', desc: 'Awaken the Eternal Obelisk' },
+    { id: 'relic_hunter', name: 'Royal Collector', desc: 'Find all 5 Hidden Relics' },
+    { id: 'star_perfection', name: 'Celestial Perfection', desc: 'Earn 3 Stars in a chamber' }
+  ];
+
   function getProgress() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { completed: [] };
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      return {
+        completed: data.completed || [],
+        relics: data.relics || [],
+        stars: data.stars || {},
+        achievements: data.achievements || []
+      };
     } catch {
-      return { completed: [] };
+      return { completed: [], relics: [], stars: {}, achievements: [] };
+    }
+  }
+
+  function saveProgress(prog) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
+  }
+
+  function markRelicCollected(relicId) {
+    const prog = getProgress();
+    if (!prog.relics.includes(relicId)) {
+      prog.relics.push(relicId);
+      if (prog.relics.length >= 5 && !prog.achievements.includes('relic_hunter')) {
+        prog.achievements.push('relic_hunter');
+      }
+      saveProgress(prog);
     }
   }
 
   function markChamberCompleted(idx) {
     const prog = getProgress();
-    if (!prog.completed.includes(idx)) {
-      prog.completed.push(idx);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
+    if (!prog.completed.includes(idx)) prog.completed.push(idx);
+
+    const earnedStars = (relic && relic.collected) ? 3 : 2;
+    prog.stars[idx] = Math.max(prog.stars[idx] || 0, earnedStars);
+
+    const achMap = ['oasis_clear', 'aqueduct_master', 'citadel_clear', 'labyrinth_clear', 'obelisk_awakened'];
+    if (achMap[idx] && !prog.achievements.includes(achMap[idx])) {
+      prog.achievements.push(achMap[idx]);
     }
+    if (earnedStars === 3 && !prog.achievements.includes('star_perfection')) {
+      prog.achievements.push('star_perfection');
+    }
+    saveProgress(prog);
   }
 
   function loadLevel(idx) {
@@ -139,6 +180,8 @@ window.GA = window.GA || {};
     sentries = (lvl.sentries || []).map(s => new E.GuardianSentry(s));
     bridges = (lvl.bridges || []).map(b => new E.MovingBridge(b));
     windZones = (lvl.windZones || []).map(wz => ({ ...wz }));
+    const prog = getProgress();
+    relic = lvl.relic ? { ...lvl.relic, w: 28, h: 28, collected: prog.relics.includes(lvl.relic.id) } : null;
     portal = { ...lvl.portal };
 
     hudChamberName.textContent = lvl.name;
@@ -322,13 +365,24 @@ window.GA = window.GA || {};
     const prog = getProgress();
     const relicGrid = document.getElementById('relic-grid');
     const summary = document.getElementById('progress-summary');
-    summary.textContent = `${prog.completed.length} / ${window.GA.Levels.length} Chambers Harmonized`;
+    summary.textContent = `Relics: ${prog.relics.length}/5  •  Royal Achievements: ${prog.achievements.length}/7`;
     relicGrid.innerHTML = '';
+
     window.GA.Levels.forEach((lvl, idx) => {
-      const unlocked = prog.completed.includes(idx);
+      const unlocked = lvl.relic && prog.relics.includes(lvl.relic.id);
+      const stars = prog.stars[idx] || 0;
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
       const card = document.createElement('div');
       card.className = 'chamber-card';
-      card.innerHTML = `<div class="num">${unlocked ? '◆ RELIC AWAKENED' : '◇ SEALED'}</div><div class="name">${lvl.name}</div>`;
+      card.innerHTML = `<div class="num">${unlocked ? '◆ RELIC FOUND' : '◇ HIDDEN RELIC'} (${starStr})</div><div class="name">${lvl.relic ? lvl.relic.name : lvl.name}</div>`;
+      relicGrid.appendChild(card);
+    });
+
+    ROYAL_ACHIEVEMENTS.forEach(ach => {
+      const earned = prog.achievements.includes(ach.id);
+      const card = document.createElement('div');
+      card.className = 'chamber-card';
+      card.innerHTML = `<div class="num">${earned ? '👑 ROYAL ACHIEVEMENT' : '🔒 LOCKED'}</div><div class="name">${ach.name}</div>`;
       relicGrid.appendChild(card);
     });
   }
@@ -716,6 +770,13 @@ window.GA = window.GA || {};
       }
     }
 
+    if (relic && !relic.collected && window.GA.Physics.aabbOverlap(player, relic)) {
+      relic.collected = true;
+      markRelicCollected(relic.id);
+      window.GA.Audio.playPortal();
+      showFeedback(`Hidden Relic Found: ${relic.name}!`);
+    }
+
     const allCollected = crystals.every(c => c.collected);
     const allSandCleared = sandBlockages.every(sb => sb.cleared);
     const allGatesOpen = gates.every(g => g.openProgress > 0.5);
@@ -770,6 +831,13 @@ window.GA = window.GA || {};
     }
     R.drawBackground(ctx, BASE_WIDTH, BASE_HEIGHT, elapsed);
 
+    if (relic && !relic.collected && window.GA.Physics.aabbOverlap(player, relic)) {
+      relic.collected = true;
+      markRelicCollected(relic.id);
+      window.GA.Audio.playPortal();
+      showFeedback(`Hidden Relic Found: ${relic.name}!`);
+    }
+
     const allCollected = crystals.every(c => c.collected);
     R.drawSolids(ctx, solids);
     R.drawWindZones(ctx, windZones, elapsed);
@@ -782,6 +850,7 @@ window.GA = window.GA || {};
     R.drawPortal(ctx, portal, allCollected, elapsed);
     R.drawBlocks(ctx, blocks);
     R.drawCrystals(ctx, crystals, elapsed);
+    R.drawRelic(ctx, relic, elapsed);
     R.drawSentries(ctx, sentries, elapsed);
     R.drawPlayer(ctx, player);
     R.drawWater(ctx, waterZones, elapsed);

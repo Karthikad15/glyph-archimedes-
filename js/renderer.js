@@ -836,10 +836,30 @@ window.GA.Renderer = (function () {
     ctx.restore();
   }
 
+  function drawRelic(ctx, relic, time) {
+    if (!relic || relic.collected) return;
+    const bob = Math.sin(time * 3.5) * 4;
+    const cx = relic.x + 14;
+    const cy = relic.y + 14 + bob;
+    ctx.save();
+    ctx.shadowColor = '#f4c95d';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = '#f4c95d';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#38f6ff';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   return {
     drawBackground,
     drawMainMenuScene,
     drawObeliskAwakening,
+    drawRelic,
     drawHighlight,
     drawActionFeedback,
     drawArchimedesScrews,

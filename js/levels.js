@@ -78,7 +78,8 @@ window.GA.Levels = [
       { x: 480, y: 510 },
       { x: 730, y: 470 },
       { x: 1020, y: 440 }
-    ]
+    ],
+    relic: { id: 'relic_oasis', name: 'Sun-Dial of the Oasis', x: 140, y: 540 }
   },
   {
     id: 1,
@@ -125,7 +126,8 @@ window.GA.Levels = [
       { x: 465, y: 470 },
       { x: 760, y: 500 },
       { x: 1010, y: 500 }
-    ]
+    ],
+    relic: { id: 'relic_aqueduct', name: 'Golden Chalice of Flow', x: 900, y: 280 }
   },
   {
     id: 2,
@@ -163,7 +165,8 @@ window.GA.Levels = [
       { x: 330, y: 455 },
       { x: 760, y: 345 },
       { x: 990, y: 195 }
-    ]
+    ],
+    relic: { id: 'relic_citadel', name: 'Aegis of the Guardian', x: 1120, y: 580 }
   },
   {
     id: 3,
@@ -211,7 +214,8 @@ window.GA.Levels = [
       { x: 370, y: 460 },
       { x: 610, y: 450 },
       { x: 830, y: 350 }
-    ]
+    ],
+    relic: { id: 'relic_labyrinth', name: 'Compass of the Ancients', x: 580, y: 460 }
   },
   {
     id: 4,
@@ -260,6 +264,7 @@ window.GA.Levels = [
       { x: 465, y: 490 },
       { x: 730, y: 500 },
       { x: 915, y: 360 }
-    ]
+    ],
+    relic: { id: 'relic_obelisk', name: 'Crown of Archimedes', x: 740, y: 500 }
   }
 ];
