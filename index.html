@@ -27,10 +27,17 @@
       </div>
 
       <div class="hud-right">
+        <button id="btn-menu-hud" class="hud-btn" title="Main Menu">Menu</button>
         <button id="btn-chambers" class="hud-btn" title="Select Chamber">Chambers</button>
         <button id="btn-reset" class="hud-btn" title="Reset Chamber (R)">Reset</button>
         <button id="btn-mute" class="hud-btn" title="Toggle Sound (M)">🔊</button>
       </div>
+    </div>
+
+    <!-- Showcase Mode Banner -->
+    <div id="showcase-banner" class="hidden">
+      <span id="showcase-label">SHOWCASE MODE — I. Forgotten Oasis</span>
+      <button id="btn-exit-showcase" class="hud-btn">Exit Showcase</button>
     </div>
 
     <!-- Bottom Controls Hint -->
@@ -42,25 +49,97 @@
 
     <!-- Title Screen Overlay -->
     <div id="title-screen" class="overlay">
-      <div class="overlay-card">
+      <div class="overlay-card menu-card">
         <div class="celestial-crest">◈</div>
         <h1>GLYPH ARCHIMEDES</h1>
         <p class="subtitle">A Celestial Physics Puzzle Adventure</p>
-        <p class="lore">
-          Awaken the ancient bronze mechanisms, harness the buoyancy of turquoise waters,
-          and gather the glowing cyan crystals across five forgotten chambers.
-        </p>
-        <button id="btn-start" class="primary-btn">Enter the Oasis</button>
-        <button id="btn-select-title" class="secondary-btn">Select Chamber</button>
+
+        <div class="menu-buttons">
+          <button id="btn-start" class="primary-btn menu-btn">Begin Adventure</button>
+          <button id="btn-showcase" class="secondary-btn menu-btn">Showcase Mode</button>
+          <button id="btn-select-title" class="secondary-btn menu-btn">Level Selection</button>
+          <button id="btn-tutorial" class="secondary-btn menu-btn">Tutorial</button>
+          <button id="btn-relics" class="secondary-btn menu-btn">Relic Gallery &amp; Progress</button>
+          <button id="btn-settings" class="secondary-btn menu-btn">Settings</button>
+          <button id="btn-credits" class="secondary-btn menu-btn">Credits</button>
+        </div>
       </div>
     </div>
 
     <!-- Chamber Select Overlay -->
     <div id="chamber-select" class="overlay hidden">
       <div class="overlay-card wide">
-        <h2>Celestial Chambers</h2>
+        <h2>Level Selection</h2>
         <div id="chamber-list" class="chamber-grid"></div>
         <button id="btn-close-chambers" class="secondary-btn">Back</button>
+      </div>
+    </div>
+
+    <!-- Tutorial Overlay -->
+    <div id="tutorial-screen" class="overlay hidden">
+      <div class="overlay-card wide">
+        <h2>Archimedes Codex — Tutorial</h2>
+        <div class="info-grid">
+          <div class="info-box">
+            <h3>Movement &amp; Swimming</h3>
+            <p>Use <kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> to walk and push blocks. Press <kbd>W</kbd> or <kbd>Space</kbd> to jump or swim upward in turquoise water.</p>
+          </div>
+          <div class="info-box">
+            <h3>Archimedes Buoyancy</h3>
+            <p><strong>Aether-Wood</strong> blocks float on water to form bridges. <strong>Stone &amp; Bronze</strong> blocks sink to press submerged plates.</p>
+          </div>
+          <div class="info-box">
+            <h3>Bronze Mechanisms</h3>
+            <p>Keep pressure plates weighted down to hold open ancient bronze gates.</p>
+          </div>
+          <div class="info-box">
+            <h3>Cyan Crystals</h3>
+            <p>Gather all glowing cyan crystals in each chamber to awaken the exit portal.</p>
+          </div>
+        </div>
+        <button id="btn-close-tutorial" class="primary-btn">Understood</button>
+      </div>
+    </div>
+
+    <!-- Relic Gallery & Progress Overlay -->
+    <div id="relic-screen" class="overlay hidden">
+      <div class="overlay-card wide">
+        <h2>Relic Gallery &amp; Progress</h2>
+        <p id="progress-summary" class="subtitle"></p>
+        <div id="relic-grid" class="chamber-grid"></div>
+        <button id="btn-close-relics" class="secondary-btn">Back</button>
+      </div>
+    </div>
+
+    <!-- Settings Overlay -->
+    <div id="settings-screen" class="overlay hidden">
+      <div class="overlay-card">
+        <h2>Settings</h2>
+        <div class="settings-list">
+          <div class="setting-row">
+            <span>Celestial Audio</span>
+            <button id="btn-setting-audio" class="hud-btn">Enabled</button>
+          </div>
+          <div class="setting-row">
+            <span>Reset Saved Progress</span>
+            <button id="btn-setting-reset" class="hud-btn">Clear Data</button>
+          </div>
+        </div>
+        <button id="btn-close-settings" class="primary-btn">Done</button>
+      </div>
+    </div>
+
+    <!-- Credits Overlay -->
+    <div id="credits-screen" class="overlay hidden">
+      <div class="overlay-card">
+        <div class="celestial-crest">❖</div>
+        <h2>Credits</h2>
+        <p class="lore">
+          <strong>Glyph Archimedes</strong><br />
+          Designed &amp; Engineered with HTML5 Canvas, CSS3 &amp; Vanilla JavaScript.<br /><br />
+          Inspired by Archimedes' Principle of Buoyancy &amp; Celestial Ancient Civilizations.
+        </p>
+        <button id="btn-close-credits" class="primary-btn">Back</button>
       </div>
     </div>
 
@@ -84,11 +163,12 @@
           The twilight sky shines with the restored light of Archimedes.
         </p>
         <button id="btn-play-again" class="primary-btn">Play Again</button>
+        <button id="btn-victory-menu" class="secondary-btn">Main Menu</button>
       </div>
     </div>
   </div>
 
-  <!-- Scripts in dependency order (works via file:// and HTTP) -->
+  <!-- Scripts in dependency order -->
   <script defer src="js/audio.js"></script>
   <script defer src="js/physics.js"></script>
   <script defer src="js/entities.js"></script>

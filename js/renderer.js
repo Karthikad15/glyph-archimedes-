@@ -372,8 +372,54 @@ window.GA.Renderer = (function () {
     ctx.restore();
   }
 
+  function drawMainMenuScene(ctx, width, height, time) {
+    drawBackground(ctx, width, height, time);
+
+    // Ancient Temple Terrace
+    const terraceY = height - 130;
+    const grad = ctx.createLinearGradient(0, terraceY, 0, height);
+    grad.addColorStop(0, '#8a5f32');
+    grad.addColorStop(1, '#2b180d');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, terraceY, width, 130);
+    ctx.fillStyle = '#f4c95d';
+    ctx.fillRect(0, terraceY, width, 5);
+
+    // Glowing Celestial Obelisk on the right
+    const obX = 940;
+    const obBaseY = terraceY;
+    ctx.save();
+    ctx.fillStyle = '#3b2414';
+    ctx.beginPath();
+    ctx.moveTo(obX - 36, obBaseY);
+    ctx.lineTo(obX - 20, obBaseY - 290);
+    ctx.lineTo(obX, obBaseY - 335);
+    ctx.lineTo(obX + 20, obBaseY - 290);
+    ctx.lineTo(obX + 36, obBaseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#f4c95d';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Glowing cyan runes & apex
+    const pulse = 0.65 + 0.35 * Math.sin(time * 3);
+    ctx.shadowColor = '#38f6ff';
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = `rgba(56, 246, 255, ${pulse.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(obX, obBaseY - 295, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let i = 0; i < 4; i++) {
+      ctx.fillRect(obX - 5, obBaseY - 230 + i * 48, 10, 22);
+    }
+    ctx.restore();
+  }
+
   return {
     drawBackground,
+    drawMainMenuScene,
     drawSolids,
     drawWater,
     drawBlocks,

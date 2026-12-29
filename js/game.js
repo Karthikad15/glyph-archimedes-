@@ -15,15 +15,35 @@ window.GA = window.GA || {};
   const chamberList = document.getElementById('chamber-list');
   const chamberComplete = document.getElementById('chamber-complete');
   const victoryScreen = document.getElementById('victory-screen');
+  const tutorialScreen = document.getElementById('tutorial-screen');
+  const relicScreen = document.getElementById('relic-screen');
+  const settingsScreen = document.getElementById('settings-screen');
+  const creditsScreen = document.getElementById('credits-screen');
+  const showcaseBanner = document.getElementById('showcase-banner');
+  const showcaseLabel = document.getElementById('showcase-label');
 
   const btnStart = document.getElementById('btn-start');
+  const btnShowcase = document.getElementById('btn-showcase');
+  const btnExitShowcase = document.getElementById('btn-exit-showcase');
   const btnSelectTitle = document.getElementById('btn-select-title');
+  const btnTutorial = document.getElementById('btn-tutorial');
+  const btnCloseTutorial = document.getElementById('btn-close-tutorial');
+  const btnRelics = document.getElementById('btn-relics');
+  const btnCloseRelics = document.getElementById('btn-close-relics');
+  const btnSettings = document.getElementById('btn-settings');
+  const btnCloseSettings = document.getElementById('btn-close-settings');
+  const btnSettingAudio = document.getElementById('btn-setting-audio');
+  const btnSettingReset = document.getElementById('btn-setting-reset');
+  const btnCredits = document.getElementById('btn-credits');
+  const btnCloseCredits = document.getElementById('btn-close-credits');
   const btnCloseChambers = document.getElementById('btn-close-chambers');
   const btnChambers = document.getElementById('btn-chambers');
+  const btnMenuHud = document.getElementById('btn-menu-hud');
   const btnReset = document.getElementById('btn-reset');
   const btnMute = document.getElementById('btn-mute');
   const btnNextChamber = document.getElementById('btn-next-chamber');
   const btnPlayAgain = document.getElementById('btn-play-again');
+  const btnVictoryMenu = document.getElementById('btn-victory-menu');
 
   const BASE_WIDTH = 1200;
   const BASE_HEIGHT = 720;
@@ -37,8 +57,26 @@ window.GA = window.GA || {};
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
-  let state = 'TITLE'; // TITLE, PLAYING, COMPLETE, VICTORY
+  let state = 'TITLE'; // TITLE, PLAYING, SHOWCASE, COMPLETE, VICTORY
   let currentLevelIdx = 0;
+  let showcaseTimer = 0;
+  const STORAGE_KEY = 'glyph_archimedes_progress_v1';
+
+  function getProgress() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { completed: [] };
+    } catch {
+      return { completed: [] };
+    }
+  }
+
+  function markChamberCompleted(idx) {
+    const prog = getProgress();
+    if (!prog.completed.includes(idx)) {
+      prog.completed.push(idx);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
+    }
+  }
   let player = null;
   let solids = [];
   let waterZones = [];
@@ -73,14 +111,46 @@ window.GA = window.GA || {};
     hudCrystals.textContent = `${collected} / ${crystals.length}`;
   }
 
-  function showPlayingUI() {
+  function hideAllOverlays() {
     titleScreen.classList.add('hidden');
     chamberSelect.classList.add('hidden');
     chamberComplete.classList.add('hidden');
     victoryScreen.classList.add('hidden');
+    tutorialScreen.classList.add('hidden');
+    relicScreen.classList.add('hidden');
+    settingsScreen.classList.add('hidden');
+    creditsScreen.classList.add('hidden');
+    showcaseBanner.classList.add('hidden');
+  }
+
+  function showMainMenu() {
+    hideAllOverlays();
+    hud.classList.add('hidden');
+    controlsHint.classList.add('hidden');
+    titleScreen.classList.remove('hidden');
+    state = 'TITLE';
+  }
+
+  function showPlayingUI() {
+    hideAllOverlays();
     hud.classList.remove('hidden');
     controlsHint.classList.remove('hidden');
     state = 'PLAYING';
+  }
+
+  function buildRelicGallery() {
+    const prog = getProgress();
+    const relicGrid = document.getElementById('relic-grid');
+    const summary = document.getElementById('progress-summary');
+    summary.textContent = `${prog.completed.length} / ${window.GA.Levels.length} Chambers Harmonized`;
+    relicGrid.innerHTML = '';
+    window.GA.Levels.forEach((lvl, idx) => {
+      const unlocked = prog.completed.includes(idx);
+      const card = document.createElement('div');
+      card.className = 'chamber-card';
+      card.innerHTML = `<div class="num">${unlocked ? '◆ RELIC AWAKENED' : '◇ SEALED'}</div><div class="name">${lvl.name}</div>`;
+      relicGrid.appendChild(card);
+    });
   }
 
   function buildChamberSelect() {
@@ -114,6 +184,57 @@ window.GA = window.GA || {};
     loadLevel(0);
     showPlayingUI();
   });
+
+  btnShowcase.addEventListener('click', () => {
+    hideAllOverlays();
+    hud.classList.add('hidden');
+    controlsHint.classList.add('hidden');
+    showcaseBanner.classList.remove('hidden');
+    loadLevel(0);
+    showcaseLabel.textContent = `SHOWCASE MODE — ${window.GA.Levels[0].name}`;
+    showcaseTimer = 0;
+    state = 'SHOWCASE';
+  });
+
+  btnExitShowcase.addEventListener('click', showMainMenu);
+  btnMenuHud.addEventListener('click', showMainMenu);
+  btnVictoryMenu.addEventListener('click', showMainMenu);
+
+  btnTutorial.addEventListener('click', () => {
+    titleScreen.classList.add('hidden');
+    tutorialScreen.classList.remove('hidden');
+  });
+  btnCloseTutorial.addEventListener('click', showMainMenu);
+
+  btnRelics.addEventListener('click', () => {
+    buildRelicGallery();
+    titleScreen.classList.add('hidden');
+    relicScreen.classList.remove('hidden');
+  });
+  btnCloseRelics.addEventListener('click', showMainMenu);
+
+  btnSettings.addEventListener('click', () => {
+    btnSettingAudio.textContent = window.GA.Audio.isMuted() ? 'Muted' : 'Enabled';
+    titleScreen.classList.add('hidden');
+    settingsScreen.classList.remove('hidden');
+  });
+  btnCloseSettings.addEventListener('click', showMainMenu);
+  btnSettingAudio.addEventListener('click', () => {
+    const muted = window.GA.Audio.toggleMute();
+    btnSettingAudio.textContent = muted ? 'Muted' : 'Enabled';
+    btnMute.textContent = muted ? '🔇' : '🔊';
+  });
+  btnSettingReset.addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    btnSettingReset.textContent = 'Cleared!';
+    setTimeout(() => { btnSettingReset.textContent = 'Clear Data'; }, 1200);
+  });
+
+  btnCredits.addEventListener('click', () => {
+    titleScreen.classList.add('hidden');
+    creditsScreen.classList.remove('hidden');
+  });
+  btnCloseCredits.addEventListener('click', showMainMenu);
 
   btnSelectTitle.addEventListener('click', () => {
     buildChamberSelect();
@@ -160,6 +281,16 @@ window.GA = window.GA || {};
   });
 
   function update(dt) {
+    if (state === 'SHOWCASE') {
+      showcaseTimer += dt;
+      if (showcaseTimer > 4.5) {
+        showcaseTimer = 0;
+        const nextIdx = (currentLevelIdx + 1) % window.GA.Levels.length;
+        loadLevel(nextIdx);
+        showcaseLabel.textContent = `SHOWCASE MODE — ${window.GA.Levels[nextIdx].name}`;
+      }
+      return;
+    }
     if (state !== 'PLAYING') return;
 
     // Active solids include closed/partially-open gates
@@ -197,6 +328,7 @@ window.GA = window.GA || {};
     const allCollected = crystals.every(c => c.collected);
     if (allCollected && window.GA.Physics.aabbOverlap(player, portal)) {
       window.GA.Audio.playPortal();
+      markChamberCompleted(currentLevelIdx);
       if (currentLevelIdx + 1 >= window.GA.Levels.length) {
         hud.classList.add('hidden');
         controlsHint.classList.add('hidden');
@@ -212,9 +344,11 @@ window.GA = window.GA || {};
 
   function render() {
     const R = window.GA.Renderer;
+    if (state === 'TITLE') {
+      R.drawMainMenuScene(ctx, BASE_WIDTH, BASE_HEIGHT, elapsed);
+      return;
+    }
     R.drawBackground(ctx, BASE_WIDTH, BASE_HEIGHT, elapsed);
-
-    if (state === 'TITLE') return;
 
     const allCollected = crystals.every(c => c.collected);
     R.drawSolids(ctx, solids);
