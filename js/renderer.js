@@ -1,77 +1,169 @@
 window.GA = window.GA || {};
 
 window.GA.Renderer = (function () {
-  const STARS = Array.from({ length: 75 }, () => ({
+  const STARS = Array.from({ length: 95 }, () => ({
     x: Math.random() * 1200,
-    y: Math.random() * 480,
-    r: 0.7 + Math.random() * 1.6,
+    y: Math.random() * 440,
+    r: 0.6 + Math.random() * 1.7,
     phase: Math.random() * Math.PI * 2
   }));
 
+  const CLOUDS = Array.from({ length: 7 }, (_, i) => ({
+    x: i * 210 + Math.random() * 80,
+    y: 75 + (i % 3) * 65 + Math.random() * 20,
+    w: 150 + Math.random() * 110,
+    h: 26 + Math.random() * 16,
+    speed: 6 + Math.random() * 8,
+    alpha: 0.14 + Math.random() * 0.12
+  }));
+
+  const MOTES = Array.from({ length: 42 }, () => ({
+    x: Math.random() * 1200,
+    y: Math.random() * 720,
+    r: 1 + Math.random() * 2,
+    vy: -8 - Math.random() * 14,
+    phase: Math.random() * Math.PI * 2,
+    isCyan: Math.random() > 0.45
+  }));
+
   function drawBackground(ctx, width, height, time) {
-    // Purple twilight sky gradient
+    // 1. Navy -> Purple -> Pink Twilight Sky
     const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
-    skyGrad.addColorStop(0, '#110824');
-    skyGrad.addColorStop(0.55, '#2b1452');
-    skyGrad.addColorStop(1, '#4b1f6f');
+    skyGrad.addColorStop(0, '#090d24');
+    skyGrad.addColorStop(0.38, '#231347');
+    skyGrad.addColorStop(0.72, '#5a2161');
+    skyGrad.addColorStop(1, '#a84466');
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Twinkling stars
+    // 2. Twinkling Stars
     for (let i = 0; i < STARS.length; i++) {
       const s = STARS[i];
-      const alpha = 0.35 + 0.65 * Math.abs(Math.sin(time * 1.5 + s.phase));
-      ctx.fillStyle = `rgba(220, 245, 255, ${alpha.toFixed(2)})`;
+      const alpha = 0.25 + 0.75 * Math.abs(Math.sin(time * 1.4 + s.phase));
+      ctx.fillStyle = `rgba(235, 248, 255, ${alpha.toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Celestial ringed moon
+    // 3. Glowing Celestial Moon + Halo
     ctx.save();
-    ctx.translate(960, 130);
-    const moonGrad = ctx.createRadialGradient(-12, -12, 8, 0, 0, 54);
-    moonGrad.addColorStop(0, '#fff4cc');
-    moonGrad.addColorStop(0.7, '#e6b84c');
-    moonGrad.addColorStop(1, 'rgba(230, 184, 76, 0.05)');
-    ctx.fillStyle = moonGrad;
+    ctx.translate(950, 125);
+    const halo = ctx.createRadialGradient(0, 0, 30, 0, 0, 150);
+    halo.addColorStop(0, 'rgba(255, 232, 179, 0.35)');
+    halo.addColorStop(0.5, 'rgba(180, 110, 220, 0.12)');
+    halo.addColorStop(1, 'rgba(180, 110, 220, 0)');
+    ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(0, 0, 52, 0, Math.PI * 2);
+    ctx.arc(0, 0, 150, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = 'rgba(56, 246, 255, 0.32)';
-    ctx.lineWidth = 3;
+    const moonGrad = ctx.createRadialGradient(-14, -14, 6, 0, 0, 50);
+    moonGrad.addColorStop(0, '#fff9e6');
+    moonGrad.addColorStop(0.65, '#f2c977');
+    moonGrad.addColorStop(1, '#c98e3a');
+    ctx.fillStyle = moonGrad;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 92, 20, -0.25, 0, Math.PI * 2);
+    ctx.arc(0, 0, 48, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(56, 246, 255, 0.38)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 88, 18, -0.22, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
-    // Distant golden temple silhouettes
-    ctx.fillStyle = 'rgba(30, 14, 58, 0.72)';
-    const pillars = [80, 220, 410, 680, 890, 1080];
+    // 4. Drifting Twilight Clouds
+    for (let i = 0; i < CLOUDS.length; i++) {
+      const c = CLOUDS[i];
+      const cx = ((c.x + time * c.speed) % (width + c.w * 2)) - c.w;
+      ctx.fillStyle = `rgba(255, 175, 200, ${c.alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(cx, c.y, c.w * 0.5, c.h * 0.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx - c.w * 0.25, c.y + 5, c.w * 0.32, c.h * 0.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + c.w * 0.25, c.y + 4, c.w * 0.35, c.h * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. Layered Distant Mountains & Golden Temple Silhouettes
+    ctx.fillStyle = 'rgba(22, 12, 46, 0.65)';
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    ctx.lineTo(0, height - 190);
+    ctx.lineTo(240, height - 290);
+    ctx.lineTo(480, height - 200);
+    ctx.lineTo(760, height - 310);
+    ctx.lineTo(1040, height - 210);
+    ctx.lineTo(width, height - 260);
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(34, 16, 60, 0.78)';
+    const pillars = [70, 230, 420, 690, 900, 1090];
     pillars.forEach((px, idx) => {
-      const ph = 180 + (idx % 3) * 65;
-      ctx.fillRect(px, height - ph, 46, ph);
-      ctx.fillRect(px - 8, height - ph, 62, 14);
+      const ph = 175 + (idx % 3) * 60;
+      ctx.fillRect(px, height - ph, 44, ph);
+      ctx.fillRect(px - 8, height - ph, 60, 14);
+      ctx.fillRect(px + 6, height - ph - 18, 32, 18);
     });
+
+    // 6. Atmospheric Floating Particles
+    for (let i = 0; i < MOTES.length; i++) {
+      const m = MOTES[i];
+      const my = ((m.y + time * m.vy) % height + height) % height;
+      const mx = m.x + Math.sin(time * 1.5 + m.phase) * 12;
+      const alpha = 0.25 + 0.4 * Math.sin(time * 2 + m.phase);
+      ctx.fillStyle = m.isCyan
+        ? `rgba(56, 246, 255, ${Math.max(0.1, alpha).toFixed(2)})`
+        : `rgba(244, 201, 93, ${Math.max(0.1, alpha).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   function drawSolids(ctx, solids) {
     for (let i = 0; i < solids.length; i++) {
       const s = solids[i];
-      // Golden temple stone
+      if (s.x < -10 || s.x >= 1200) continue; // skip invisible boundary walls
+
+      // 2.5D Drop Shadow
+      ctx.fillStyle = 'rgba(8, 4, 20, 0.45)';
+      ctx.fillRect(s.x + 8, s.y + 10, s.w, s.h);
+
+      // Sandstone body gradient
       const grad = ctx.createLinearGradient(s.x, s.y, s.x, s.y + s.h);
-      grad.addColorStop(0, '#78552b');
-      grad.addColorStop(1, '#3f2818');
+      grad.addColorStop(0, '#9c6e3b');
+      grad.addColorStop(0.45, '#6e4925');
+      grad.addColorStop(1, '#3b2414');
       ctx.fillStyle = grad;
       ctx.fillRect(s.x, s.y, s.w, s.h);
 
-      // Ornate gold top trim
-      ctx.fillStyle = '#f4c95d';
-      ctx.fillRect(s.x, s.y, s.w, 4);
+      // Carved sandstone block seams
+      ctx.strokeStyle = 'rgba(35, 18, 8, 0.45)';
+      ctx.lineWidth = 1;
+      for (let by = s.y + 28; by < s.y + s.h; by += 28) {
+        ctx.beginPath();
+        ctx.moveTo(s.x, by);
+        ctx.lineTo(s.x + s.w, by);
+        ctx.stroke();
+      }
+      for (let bx = s.x + 48; bx < s.x + s.w; bx += 48) {
+        ctx.beginPath();
+        ctx.moveTo(bx, s.y + 6);
+        ctx.lineTo(bx, s.y + s.h);
+        ctx.stroke();
+      }
 
-      // Subtle border
-      ctx.strokeStyle = '#b5892e';
+      // 2.5D Top Bevel & Golden Trim
+      ctx.fillStyle = '#f4c95d';
+      ctx.fillRect(s.x, s.y, s.w, 6);
+      ctx.fillStyle = 'rgba(255, 245, 200, 0.45)';
+      ctx.fillRect(s.x, s.y, s.w, 2);
+
+      ctx.strokeStyle = '#c49235';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(s.x + 0.5, s.y + 0.5, s.w - 1, s.h - 1);
     }
@@ -81,8 +173,9 @@ window.GA.Renderer = (function () {
     for (let i = 0; i < waterZones.length; i++) {
       const w = waterZones[i];
       const grad = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
-      grad.addColorStop(0, 'rgba(32, 224, 212, 0.58)');
-      grad.addColorStop(1, 'rgba(12, 104, 122, 0.82)');
+      grad.addColorStop(0, 'rgba(42, 235, 222, 0.52)');
+      grad.addColorStop(0.5, 'rgba(18, 158, 168, 0.68)');
+      grad.addColorStop(1, 'rgba(8, 68, 92, 0.86)');
       ctx.fillStyle = grad;
 
       ctx.beginPath();
@@ -96,8 +189,8 @@ window.GA.Renderer = (function () {
       ctx.fill();
 
       // Surface cyan shimmer
-      ctx.strokeStyle = 'rgba(120, 255, 250, 0.85)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(155, 255, 252, 0.9)';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       for (let x = w.x; x <= w.x + w.w; x += 12) {
         const wave = Math.sin(x * 0.045 + time * 3.2) * 3.5;
@@ -111,26 +204,38 @@ window.GA.Renderer = (function () {
   function drawBlocks(ctx, blocks) {
     for (let i = 0; i < blocks.length; i++) {
       const b = blocks[i];
+      // Contact shadow
+      ctx.fillStyle = 'rgba(8, 4, 20, 0.4)';
+      ctx.fillRect(b.x + 4, b.y + b.h - 2, b.w, 6);
+
       if (b.material === 'wood') {
-        // Aether-Wood (floats)
-        ctx.fillStyle = '#9c6234';
+        const grad = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
+        grad.addColorStop(0, '#c47e42');
+        grad.addColorStop(1, '#7a471f');
+        ctx.fillStyle = grad;
         ctx.fillRect(b.x, b.y, b.w, b.h);
-        ctx.strokeStyle = '#e6b84c';
+        ctx.strokeStyle = '#f4c95d';
         ctx.lineWidth = 2;
         ctx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
-        // Buoyancy glyph
+
+        ctx.save();
+        ctx.shadowColor = '#38f6ff';
+        ctx.shadowBlur = 10;
         ctx.fillStyle = '#38f6ff';
         ctx.beginPath();
         ctx.arc(b.x + b.w / 2, b.y + b.h / 2, 5, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
       } else {
-        // Heavy Stone / Bronze (sinks)
-        ctx.fillStyle = b.material === 'bronze' ? '#8c5828' : '#58536e';
+        const grad = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
+        grad.addColorStop(0, b.material === 'bronze' ? '#b87635' : '#746e8f');
+        grad.addColorStop(1, b.material === 'bronze' ? '#5e3614' : '#3d3852');
+        ctx.fillStyle = grad;
         ctx.fillRect(b.x, b.y, b.w, b.h);
-        ctx.strokeStyle = b.material === 'bronze' ? '#f4c95d' : '#9c94ba';
+        ctx.strokeStyle = b.material === 'bronze' ? '#f4c95d' : '#a8a0c7';
         ctx.lineWidth = 2;
         ctx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
-        // Heavy glyph
+
         ctx.strokeStyle = '#f4c95d';
         ctx.beginPath();
         ctx.moveTo(b.x + 8, b.y + 8);
@@ -156,9 +261,9 @@ window.GA.Renderer = (function () {
     for (let i = 0; i < gates.length; i++) {
       const g = gates[i];
       const grad = ctx.createLinearGradient(g.x, g.y, g.x + g.w, g.y);
-      grad.addColorStop(0, '#6e4119');
-      grad.addColorStop(0.5, '#b87635');
-      grad.addColorStop(1, '#6e4119');
+      grad.addColorStop(0, '#5e3614');
+      grad.addColorStop(0.5, '#c7833c');
+      grad.addColorStop(1, '#5e3614');
       ctx.fillStyle = grad;
       ctx.fillRect(g.x, g.y, g.w, g.h);
 
@@ -166,7 +271,6 @@ window.GA.Renderer = (function () {
       ctx.lineWidth = 2;
       ctx.strokeRect(g.x, g.y, g.w, g.h);
 
-      // Bronze gear detail
       ctx.fillStyle = g.openProgress > 0.5 ? '#38f6ff' : '#f4c95d';
       ctx.beginPath();
       ctx.arc(g.x + g.w / 2, g.y + g.h / 2, 6, 0, Math.PI * 2);
@@ -185,21 +289,21 @@ window.GA.Renderer = (function () {
 
       ctx.save();
       ctx.shadowColor = '#38f6ff';
-      ctx.shadowBlur = 16;
+      ctx.shadowBlur = 20;
       ctx.fillStyle = '#38f6ff';
       ctx.beginPath();
-      ctx.moveTo(cx, cy - 15);
-      ctx.lineTo(cx + 11, cy);
-      ctx.lineTo(cx, cy + 15);
-      ctx.lineTo(cx - 11, cy);
+      ctx.moveTo(cx, cy - 16);
+      ctx.lineTo(cx + 12, cy);
+      ctx.lineTo(cx, cy + 16);
+      ctx.lineTo(cx - 12, cy);
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = '#e0ffff';
+      ctx.fillStyle = '#e8ffff';
       ctx.beginPath();
-      ctx.moveTo(cx, cy - 8);
+      ctx.moveTo(cx, cy - 9);
       ctx.lineTo(cx + 5, cy);
-      ctx.lineTo(cx, cy + 8);
+      ctx.lineTo(cx, cy + 9);
       ctx.lineTo(cx - 5, cy);
       ctx.closePath();
       ctx.fill();
@@ -212,7 +316,6 @@ window.GA.Renderer = (function () {
     const cy = portal.y + portal.h / 2;
 
     ctx.save();
-    // Stone arch
     ctx.strokeStyle = '#f4c95d';
     ctx.lineWidth = 4;
     ctx.strokeRect(portal.x, portal.y, portal.w, portal.h);
@@ -220,8 +323,8 @@ window.GA.Renderer = (function () {
     if (unlocked) {
       const pulse = 0.75 + 0.25 * Math.sin(time * 5);
       ctx.shadowColor = '#38f6ff';
-      ctx.shadowBlur = 24;
-      ctx.fillStyle = `rgba(56, 246, 255, ${(0.45 * pulse).toFixed(2)})`;
+      ctx.shadowBlur = 26;
+      ctx.fillStyle = `rgba(56, 246, 255, ${(0.48 * pulse).toFixed(2)})`;
       ctx.fillRect(portal.x + 4, portal.y + 4, portal.w - 8, portal.h - 8);
 
       ctx.strokeStyle = '#e0ffff';
@@ -230,7 +333,7 @@ window.GA.Renderer = (function () {
       ctx.arc(cx, cy, 14 + Math.sin(time * 4) * 3, 0, Math.PI * 2);
       ctx.stroke();
     } else {
-      ctx.fillStyle = 'rgba(20, 11, 41, 0.7)';
+      ctx.fillStyle = 'rgba(15, 8, 32, 0.75)';
       ctx.fillRect(portal.x + 4, portal.y + 4, portal.w - 8, portal.h - 8);
     }
     ctx.restore();
@@ -238,8 +341,17 @@ window.GA.Renderer = (function () {
 
   function drawPlayer(ctx, p) {
     ctx.save();
+    // Ground contact shadow
+    ctx.fillStyle = 'rgba(8, 4, 20, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(p.x + p.w / 2, p.y + p.h, p.w * 0.48, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     // Cloak / body
-    ctx.fillStyle = '#2d1b54';
+    const bodyGrad = ctx.createLinearGradient(p.x, p.y + 10, p.x, p.y + p.h);
+    bodyGrad.addColorStop(0, '#3e2473');
+    bodyGrad.addColorStop(1, '#1d0f3b');
+    ctx.fillStyle = bodyGrad;
     ctx.fillRect(p.x, p.y + 10, p.w, p.h - 10);
     ctx.strokeStyle = '#f4c95d';
     ctx.lineWidth = 2;
@@ -251,9 +363,9 @@ window.GA.Renderer = (function () {
     ctx.arc(p.x + p.w / 2, p.y + 10, 10, 0, Math.PI * 2);
     ctx.fill();
 
-    // Glowing cyan visor/core
+    // Glowing cyan visor
     ctx.shadowColor = '#38f6ff';
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 12;
     ctx.fillStyle = '#38f6ff';
     const eyeX = p.facing === 1 ? p.x + p.w / 2 + 3 : p.x + p.w / 2 - 7;
     ctx.fillRect(eyeX, p.y + 7, 5, 4);
