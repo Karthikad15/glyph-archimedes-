@@ -34,9 +34,14 @@ window.GA.Physics = (function () {
     body.vy += GRAVITY * dt;
 
     let maxSubmerged = 0;
+    let activeFlowDir = 0;
     for (let i = 0; i < waterZones.length; i++) {
-      const frac = getSubmergedFraction(body, waterZones[i]);
-      if (frac > maxSubmerged) maxSubmerged = frac;
+      const wz = waterZones[i];
+      const frac = getSubmergedFraction(body, wz);
+      if (frac > maxSubmerged) {
+        maxSubmerged = frac;
+        activeFlowDir = wz.flowDir || 0;
+      }
     }
 
     body.inWater = maxSubmerged > 0.05;
@@ -47,6 +52,11 @@ window.GA.Physics = (function () {
       // Archimedes principle: buoyant force = (water_density / body_density) * gravity * submerged_fraction
       const buoyancyAccel = (1.0 / density) * GRAVITY * maxSubmerged;
       body.vy -= buoyancyAccel * dt;
+
+      // Apply aqueduct/spring current flow
+      if (activeFlowDir !== 0) {
+        body.vx += activeFlowDir * 110 * maxSubmerged * dt;
+      }
 
       body.vx *= Math.pow(WATER_DRAG_X, dt * 60);
       body.vy *= Math.pow(WATER_DRAG_Y, dt * 60);

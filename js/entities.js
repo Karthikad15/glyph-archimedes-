@@ -45,6 +45,9 @@ window.GA.Entities = (function () {
 
       if (this.inWater && !this.wasInWater) {
         window.GA.Audio.playSplash();
+        if (window.GA.Renderer && window.GA.Renderer.spawnSplash) {
+          window.GA.Renderer.spawnSplash(this.x + this.w / 2, this.y + this.h / 2);
+        }
       }
       this.wasInWater = this.inWater;
 
@@ -107,6 +110,9 @@ window.GA.Entities = (function () {
 
       if (this.inWater && !this.wasInWater) {
         window.GA.Audio.playSplash();
+        if (window.GA.Renderer && window.GA.Renderer.spawnSplash) {
+          window.GA.Renderer.spawnSplash(this.x + this.w / 2, this.y + this.h / 2);
+        }
       }
       this.wasInWater = this.inWater;
 

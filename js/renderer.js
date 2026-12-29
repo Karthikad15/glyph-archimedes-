@@ -169,9 +169,26 @@ window.GA.Renderer = (function () {
     }
   }
 
+  const SPLASHES = [];
+  const RIPPLES = [];
+
+  function spawnSplash(x, y) {
+    for (let i = 0; i < 8; i++) {
+      SPLASHES.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 140,
+        vy: -80 - Math.random() * 110,
+        life: 0.55 + Math.random() * 0.25
+      });
+    }
+    RIPPLES.push({ x, y, r: 4, life: 0.8 });
+  }
+
   function drawWater(ctx, waterZones, time) {
     for (let i = 0; i < waterZones.length; i++) {
       const w = waterZones[i];
+      const flow = (w.flowDir || 0) * 2.5;
       const grad = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
       grad.addColorStop(0, 'rgba(42, 235, 222, 0.52)');
       grad.addColorStop(0.5, 'rgba(18, 158, 168, 0.68)');
@@ -181,23 +198,87 @@ window.GA.Renderer = (function () {
       ctx.beginPath();
       ctx.moveTo(w.x, w.y + w.h);
       for (let x = w.x; x <= w.x + w.w; x += 12) {
-        const wave = Math.sin(x * 0.045 + time * 3.2) * 3.5;
+        const wave = Math.sin(x * 0.045 + time * (3.2 + flow)) * 3.5;
         ctx.lineTo(x, w.y + wave);
       }
       ctx.lineTo(w.x + w.w, w.y + w.h);
       ctx.closePath();
       ctx.fill();
 
+      // Subtle vertical water reflections
+      ctx.fillStyle = 'rgba(155, 255, 252, 0.14)';
+      for (let rx = w.x + 24; rx < w.x + w.w - 20; rx += 56) {
+        const shift = Math.sin(time * 2 + rx) * 4;
+        ctx.fillRect(rx + shift, w.y + 8, 6, Math.max(0, w.h - 16));
+      }
+
       // Surface cyan shimmer
       ctx.strokeStyle = 'rgba(155, 255, 252, 0.9)';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       for (let x = w.x; x <= w.x + w.w; x += 12) {
-        const wave = Math.sin(x * 0.045 + time * 3.2) * 3.5;
+        const wave = Math.sin(x * 0.045 + time * (3.2 + flow)) * 3.5;
         if (x === w.x) ctx.moveTo(x, w.y + wave);
         else ctx.lineTo(x, w.y + wave);
       }
       ctx.stroke();
+    }
+  }
+
+  function drawWaterEffects(ctx, dt) {
+    // Ripples
+    for (let i = RIPPLES.length - 1; i >= 0; i--) {
+      const r = RIPPLES[i];
+      r.r += dt * 48;
+      r.life -= dt;
+      if (r.life <= 0) {
+        RIPPLES.splice(i, 1);
+        continue;
+      }
+      ctx.strokeStyle = `rgba(155, 255, 252, ${(r.life * 0.9).toFixed(2)})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(r.x, r.y, r.r, r.r * 0.35, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Splashes
+    for (let i = SPLASHES.length - 1; i >= 0; i--) {
+      const s = SPLASHES[i];
+      s.vy += 420 * dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.life -= dt;
+      if (s.life <= 0) {
+        SPLASHES.splice(i, 1);
+        continue;
+      }
+      ctx.fillStyle = `rgba(120, 255, 250, ${Math.min(1, s.life * 1.5).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawWaterfalls(ctx, screws, time) {
+    for (let i = 0; i < screws.length; i++) {
+      const sc = screws[i];
+      if (!sc.active) continue;
+      // Animated waterfall stream from top of screw into upper outlet
+      const fx = sc.x + sc.w + 4;
+      const fy = sc.y + 12;
+      const fh = 90;
+      ctx.save();
+      const grad = ctx.createLinearGradient(fx, fy, fx, fy + fh);
+      grad.addColorStop(0, 'rgba(155, 255, 252, 0.85)');
+      grad.addColorStop(1, 'rgba(32, 224, 212, 0.25)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(fx, fy, 10, fh);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      const dropY = fy + ((time * 160) % fh);
+      ctx.fillRect(fx + 2, dropY, 6, 10);
+      ctx.restore();
     }
   }
 
@@ -525,6 +606,9 @@ window.GA.Renderer = (function () {
     drawHighlight,
     drawActionFeedback,
     drawArchimedesScrews,
+    spawnSplash,
+    drawWaterEffects,
+    drawWaterfalls,
     drawSolids,
     drawWater,
     drawBlocks,

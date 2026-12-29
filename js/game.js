@@ -739,6 +739,8 @@ window.GA = window.GA || {};
     R.drawCrystals(ctx, crystals, elapsed);
     R.drawPlayer(ctx, player);
     R.drawWater(ctx, waterZones, elapsed);
+    R.drawWaterfalls(ctx, screws, elapsed);
+    R.drawWaterEffects(ctx, 0.016);
     R.drawHighlight(ctx, hoveredObj, hoveredLabel, elapsed);
     R.drawActionFeedback(ctx, feedbackMsg, feedbackTimer);
   }
