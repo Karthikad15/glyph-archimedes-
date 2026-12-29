@@ -405,6 +405,11 @@ kbd {
   opacity: 0.85;
 }
 
+input[type="range"] {
+  accent-color: var(--cyan-glow);
+  cursor: pointer;
+}
+
 .overlay-card.wide {
   max-width: 680px;
   width: 90%;
