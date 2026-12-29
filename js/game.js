@@ -73,6 +73,7 @@ window.GA = window.GA || {};
   let currentLevelIdx = 0;
   let showcaseTimer = 0;
   let awakeningTimer = 0;
+  let completeTimer = 0;
   const STORAGE_KEY = 'glyph_archimedes_progress_v1';
 
   let player = null;
@@ -297,12 +298,19 @@ window.GA = window.GA || {};
   }
 
   function buildChamberSelect() {
+    const prog = getProgress();
     chamberList.innerHTML = '';
     window.GA.Levels.forEach((lvl, idx) => {
+      const unlocked = idx === 0 || prog.completed.includes(idx - 1);
       const card = document.createElement('div');
       card.className = 'chamber-card';
-      card.innerHTML = `<div class="num">CHAMBER ${idx + 1}</div><div class="name">${lvl.name.replace(/^[IVX]+\.\s*/, '')}</div>`;
+      if (!unlocked) card.style.opacity = '0.5';
+      card.innerHTML = `<div class="num">${unlocked ? `CHAMBER ${idx + 1}` : `🔒 LOCKED`}</div><div class="name">${lvl.name.replace(/^[IVX]+\.\s*/, '')}</div>`;
       card.addEventListener('click', () => {
+        if (!unlocked) {
+          showFeedback('Complete the previous chamber first!');
+          return;
+        }
         loadLevel(idx);
         showPlayingUI();
       });
@@ -537,6 +545,16 @@ window.GA = window.GA || {};
   });
 
   function update(dt) {
+    if (state === 'COMPLETE') {
+      completeTimer += dt;
+      if (completeTimer >= 3.0) {
+        if (currentLevelIdx + 1 < window.GA.Levels.length) {
+          loadLevel(currentLevelIdx + 1);
+          showPlayingUI();
+        }
+      }
+      return;
+    }
     if (state === 'AWAKENING') {
       awakeningTimer += dt;
       if (awakeningTimer >= 3.5) {
@@ -699,7 +717,15 @@ window.GA = window.GA || {};
     }
 
     const allCollected = crystals.every(c => c.collected);
-    if (allCollected && window.GA.Physics.aabbOverlap(player, portal)) {
+    const allSandCleared = sandBlockages.every(sb => sb.cleared);
+    const allGatesOpen = gates.every(g => g.openProgress > 0.5);
+    const allObjectivesDone = allCollected && allSandCleared && allGatesOpen;
+
+    if (window.GA.Physics.aabbOverlap(player, portal)) {
+      if (!allObjectivesDone) {
+        showFeedback('Complete all mandatory objectives first!');
+        return;
+      }
       window.GA.Audio.playPortal();
       if (currentLevelIdx === -1) {
         showMainMenu();
@@ -716,6 +742,7 @@ window.GA = window.GA || {};
       } else {
         document.getElementById('complete-title').textContent = `${window.GA.Levels[currentLevelIdx].name} Harmonized`;
         chamberComplete.classList.remove('hidden');
+        completeTimer = 0;
         state = 'COMPLETE';
       }
     }
@@ -725,6 +752,16 @@ window.GA = window.GA || {};
     const R = window.GA.Renderer;
     if (state === 'TITLE') {
       R.drawMainMenuScene(ctx, BASE_WIDTH, BASE_HEIGHT, elapsed);
+      return;
+    }
+    if (state === 'COMPLETE') {
+      completeTimer += dt;
+      if (completeTimer >= 3.0) {
+        if (currentLevelIdx + 1 < window.GA.Levels.length) {
+          loadLevel(currentLevelIdx + 1);
+          showPlayingUI();
+        }
+      }
       return;
     }
     if (state === 'AWAKENING') {
