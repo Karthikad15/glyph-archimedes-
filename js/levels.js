@@ -45,32 +45,38 @@ window.GA.Levels = [
     id: 0,
     name: 'I. Forgotten Oasis',
     difficulty: 'INITIATE',
-    subtitle: 'Clear the sand blockage and push the Aether-Wood block into the turquoise basin.',
+    subtitle: 'Clear the sand blockage, connect the bronze pipe, and pump water to the upper tank.',
     playerStart: { x: 80, y: 540 },
     portal: { x: 1080, y: 420, w: 54, h: 80 },
     solids: [
       { x: 0, y: 600, w: 360, h: 120 },
-      { x: 360, y: 670, w: 360, h: 50 }, // basin floor
-      { x: 720, y: 560, w: 220, h: 160 },
+      { x: 360, y: 670, w: 280, h: 50 }, // lower spring floor
+      { x: 640, y: 560, w: 300, h: 160 }, // upper collection tank terrace
       { x: 940, y: 500, w: 260, h: 220 },
-      // Left & right walls
       { x: -20, y: 0, w: 20, h: 720 },
       { x: 1200, y: 0, w: 20, h: 720 }
     ],
     waterZones: [
-      { x: 360, y: 575, w: 360, h: 95 }
+      { x: 360, y: 575, w: 280, h: 95, flowDir: 1 }, // lower spring
+      { x: 640, y: 530, w: 180, h: 30 }              // upper collection tank
     ],
     blocks: [
-      { x: 240, y: 540, w: 56, h: 56, material: 'wood' }
+      { x: 230, y: 540, w: 56, h: 56, material: 'wood' }
     ],
     sandBlockages: [
       { id: 'oasisSand', x: 320, y: 530, w: 42, h: 70 }
     ],
+    screws: [
+      { id: 'oasisScrew', x: 605, y: 420, w: 42, h: 150, active: false, sourceIdx: 0, targetIdx: 1, transferRate: 26, minSourceH: 30, maxTargetH: 130 }
+    ],
+    pipes: [
+      { id: 'oasisPipe', x1: 645, y1: 435, x2: 730, y2: 530, connected: false }
+    ],
     plates: [],
     gates: [],
     crystals: [
-      { x: 520, y: 510 },
-      { x: 820, y: 500 },
+      { x: 480, y: 510 },
+      { x: 730, y: 470 },
       { x: 1020, y: 440 }
     ]
   },
