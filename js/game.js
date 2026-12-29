@@ -25,7 +25,17 @@ window.GA = window.GA || {};
   const btnNextChamber = document.getElementById('btn-next-chamber');
   const btnPlayAgain = document.getElementById('btn-play-again');
 
-  const input = { left: false, right: false, jump: false };
+  const BASE_WIDTH = 1200;
+  const BASE_HEIGHT = 720;
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = BASE_WIDTH * dpr;
+    canvas.height = BASE_HEIGHT * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
 
   let state = 'TITLE'; // TITLE, PLAYING, COMPLETE, VICTORY
   let currentLevelIdx = 0;
@@ -87,28 +97,17 @@ window.GA = window.GA || {};
     });
   }
 
-  // Event listeners
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
-    if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
-    if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
-      input.jump = true;
-      if (state === 'PLAYING') e.preventDefault();
-    }
-    if (e.code === 'KeyR' && state === 'PLAYING') {
+  // Initialize modular controls
+  window.GA.Controls.init({
+    isPlaying: () => state === 'PLAYING',
+    onReset: () => {
       window.GA.Audio.playReset();
       loadLevel(currentLevelIdx);
-    }
-    if (e.code === 'KeyM') {
+    },
+    onMute: () => {
       const muted = window.GA.Audio.toggleMute();
       btnMute.textContent = muted ? '🔇' : '🔊';
     }
-  });
-
-  window.addEventListener('keyup', (e) => {
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
-    if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
-    if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') input.jump = false;
   });
 
   btnStart.addEventListener('click', () => {
@@ -172,7 +171,7 @@ window.GA = window.GA || {};
     }
 
     // Update player
-    player.update(input, waterZones, activeSolids, blocks, dt);
+    player.update(window.GA.Controls.input, waterZones, activeSolids, blocks, dt);
 
     // Update pressure plates & gates
     for (let i = 0; i < plates.length; i++) {
@@ -213,7 +212,7 @@ window.GA = window.GA || {};
 
   function render() {
     const R = window.GA.Renderer;
-    R.drawBackground(ctx, canvas.width, canvas.height, elapsed);
+    R.drawBackground(ctx, BASE_WIDTH, BASE_HEIGHT, elapsed);
 
     if (state === 'TITLE') return;
 
