@@ -272,6 +272,26 @@ window.GA.Entities = (function () {
     }
   }
 
+  class HydraulicDiverter {
+    constructor(config) {
+      this.id = config.id;
+      this.x = config.x;
+      this.y = config.y;
+      this.w = config.w || 42;
+      this.h = config.h || 42;
+      this.route = config.route || 'A'; // 'A' or 'B'
+      this.leverAngle = this.route === 'A' ? -0.45 : 0.45;
+      this.screwId = config.screwId || null;
+      this.targetA = config.targetA;
+      this.targetB = config.targetB;
+    }
+
+    update(dt) {
+      const targetAngle = this.route === 'A' ? -0.45 : 0.45;
+      this.leverAngle += (targetAngle - this.leverAngle) * Math.min(1, dt * 8);
+    }
+  }
+
   return {
     Player,
     Block,
@@ -280,6 +300,7 @@ window.GA.Entities = (function () {
     Crystal,
     ArchimedesScrew,
     SandBlockage,
-    WaterPipe
+    WaterPipe,
+    HydraulicDiverter
   };
 })();

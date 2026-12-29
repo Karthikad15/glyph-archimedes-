@@ -687,6 +687,45 @@ window.GA.Renderer = (function () {
     }
   }
 
+  function drawDiverters(ctx, diverters) {
+    for (let i = 0; i < diverters.length; i++) {
+      const d = diverters[i];
+      const cx = d.x + d.w / 2;
+      const cy = d.y + d.h / 2;
+
+      ctx.save();
+      // Bronze housing
+      ctx.fillStyle = '#6e4119';
+      ctx.fillRect(d.x, d.y + 12, d.w, d.h - 12);
+      ctx.strokeStyle = '#f4c95d';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(d.x, d.y + 12, d.w, d.h - 12);
+
+      // Rotating sluice lever
+      ctx.translate(cx, cy + 4);
+      ctx.rotate(d.leverAngle);
+      ctx.strokeStyle = '#f4c95d';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -24);
+      ctx.stroke();
+
+      ctx.fillStyle = '#38f6ff';
+      ctx.beginPath();
+      ctx.arc(0, -24, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Route badge
+      ctx.save();
+      ctx.font = '700 11px Segoe UI, sans-serif';
+      ctx.fillStyle = '#38f6ff';
+      ctx.fillText(d.route, cx - 4, d.y + d.h - 6);
+      ctx.restore();
+    }
+  }
+
   return {
     drawBackground,
     drawMainMenuScene,
@@ -695,6 +734,7 @@ window.GA.Renderer = (function () {
     drawArchimedesScrews,
     drawSandBlockages,
     drawPipes,
+    drawDiverters,
     spawnSplash,
     drawWaterEffects,
     drawWaterfalls,

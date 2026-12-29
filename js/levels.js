@@ -153,7 +153,14 @@ window.GA.Levels = [
       { x: 1200, y: 0, w: 20, h: 720 }
     ],
     waterZones: [
-      { x: 300, y: 560, w: 340, h: 120 }
+      { x: 300, y: 560, w: 340, h: 120 },
+      { x: 640, y: 530, w: 200, h: 30 }
+    ],
+    screws: [
+      { id: 'obeliskScrew', x: 605, y: 420, w: 42, h: 150, active: false, sourceIdx: 0, targetIdx: 1, transferRate: 24, minSourceH: 30, maxTargetH: 130 }
+    ],
+    diverters: [
+      { id: 'obeliskDiverter', x: 545, y: 518, w: 42, h: 42, route: 'A', screwId: 'obeliskScrew', targetA: 1, targetB: 0 }
     ],
     blocks: [
       { x: 140, y: 560, w: 48, h: 48, material: 'stone' },
