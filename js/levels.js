@@ -131,31 +131,37 @@ window.GA.Levels = [
     id: 2,
     name: 'III. Guardian Citadel',
     difficulty: 'ADEPT',
-    subtitle: 'Ascend the bronze-gated tiers of the Guardian Citadel.',
+    subtitle: 'Evade the Guardian Sentry, ride the moving bridge, and open the citadel gate.',
     playerStart: { x: 70, y: 580 },
     portal: { x: 1080, y: 170, w: 54, h: 80 },
     solids: [
       { x: 0, y: 640, w: 1200, h: 80 },
-      { x: 260, y: 510, w: 220, h: 28 },
-      { x: 560, y: 400, w: 240, h: 28 },
+      { x: 240, y: 510, w: 220, h: 28 },
+      { x: 700, y: 400, w: 180, h: 28 },
       { x: 860, y: 250, w: 340, h: 30 },
       { x: 860, y: 80, w: 340, h: 40 },
       { x: -20, y: 0, w: 20, h: 720 },
       { x: 1200, y: 0, w: 20, h: 720 }
     ],
     waterZones: [],
+    bridges: [
+      { x: 470, y: 450, w: 120, h: 22, x2: 580, speed: 70 }
+    ],
+    sentries: [
+      { x: 520, y: 600, w: 32, h: 40, xMin: 440, xMax: 840, speed: 95 }
+    ],
     blocks: [
-      { x: 650, y: 340, w: 48, h: 48, material: 'bronze' }
+      { x: 730, y: 340, w: 48, h: 48, material: 'bronze' }
     ],
     plates: [
-      { x: 340, y: 630, w: 70, targetId: 'citadelGate' }
+      { x: 320, y: 630, w: 70, targetId: 'citadelGate' }
     ],
     gates: [
       { id: 'citadelGate', x: 880, y: 120, w: 28, h: 130, openOffsetY: -115 }
     ],
     crystals: [
-      { x: 350, y: 455 },
-      { x: 670, y: 345 },
+      { x: 330, y: 455 },
+      { x: 760, y: 345 },
       { x: 990, y: 195 }
     ]
   },

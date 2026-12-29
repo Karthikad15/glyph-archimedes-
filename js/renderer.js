@@ -726,6 +726,43 @@ window.GA.Renderer = (function () {
     }
   }
 
+  function drawSentries(ctx, sentries, time) {
+    for (let i = 0; i < sentries.length; i++) {
+      const s = sentries[i];
+      ctx.save();
+      // Bronze sentinel body
+      ctx.fillStyle = '#7a4419';
+      ctx.fillRect(s.x, s.y, s.w, s.h);
+      ctx.strokeStyle = '#f4c95d';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(s.x, s.y, s.w, s.h);
+
+      // Glowing warning eye
+      const pulse = 0.65 + 0.35 * Math.sin(time * 8);
+      ctx.shadowColor = '#ff4d4d';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = `rgba(255, 80, 80, ${pulse.toFixed(2)})`;
+      const eyeX = s.dir === 1 ? s.x + s.w - 11 : s.x + 5;
+      ctx.fillRect(eyeX, s.y + 10, 6, 6);
+      ctx.restore();
+    }
+  }
+
+  function drawMovingBridges(ctx, bridges) {
+    for (let i = 0; i < bridges.length; i++) {
+      const b = bridges[i];
+      ctx.save();
+      ctx.fillStyle = '#8a5f32';
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.fillStyle = '#f4c95d';
+      ctx.fillRect(b.x, b.y, b.w, 4);
+      ctx.strokeStyle = '#38f6ff';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(b.x, b.y, b.w, b.h);
+      ctx.restore();
+    }
+  }
+
   return {
     drawBackground,
     drawMainMenuScene,
@@ -735,6 +772,8 @@ window.GA.Renderer = (function () {
     drawSandBlockages,
     drawPipes,
     drawDiverters,
+    drawSentries,
+    drawMovingBridges,
     spawnSplash,
     drawWaterEffects,
     drawWaterfalls,

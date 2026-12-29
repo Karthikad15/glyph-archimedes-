@@ -292,6 +292,57 @@ window.GA.Entities = (function () {
     }
   }
 
+  class GuardianSentry {
+    constructor(config) {
+      this.x = config.x;
+      this.y = config.y;
+      this.w = config.w || 32;
+      this.h = config.h || 40;
+      this.xMin = config.xMin;
+      this.xMax = config.xMax;
+      this.speed = config.speed || 95;
+      this.dir = 1;
+    }
+
+    update(dt) {
+      this.x += this.dir * this.speed * dt;
+      if (this.x <= this.xMin) {
+        this.x = this.xMin;
+        this.dir = 1;
+      } else if (this.x + this.w >= this.xMax) {
+        this.x = this.xMax - this.w;
+        this.dir = -1;
+      }
+    }
+  }
+
+  class MovingBridge {
+    constructor(config) {
+      this.x = config.x;
+      this.y = config.y;
+      this.w = config.w || 120;
+      this.h = config.h || 22;
+      this.x1 = config.x;
+      this.x2 = config.x2 !== undefined ? config.x2 : config.x + 140;
+      this.speed = config.speed || 75;
+      this.dir = 1;
+      this.dx = 0;
+    }
+
+    update(dt) {
+      const prevX = this.x;
+      this.x += this.dir * this.speed * dt;
+      if (this.x <= this.x1) {
+        this.x = this.x1;
+        this.dir = 1;
+      } else if (this.x >= this.x2) {
+        this.x = this.x2;
+        this.dir = -1;
+      }
+      this.dx = this.x - prevX;
+    }
+  }
+
   return {
     Player,
     Block,
@@ -301,6 +352,8 @@ window.GA.Entities = (function () {
     ArchimedesScrew,
     SandBlockage,
     WaterPipe,
-    HydraulicDiverter
+    HydraulicDiverter,
+    GuardianSentry,
+    MovingBridge
   };
 })();

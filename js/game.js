@@ -14,11 +14,8 @@ window.GA = window.GA || {};
   const objectivesPanel = document.getElementById('objectives-panel');
   const objectivesList = document.getElementById('objectives-list');
   const pauseScreen = document.getElementById('pause-screen');
-  const btnHint = document.getElementById('btn-hint');
-  const btnPause = document.getElementById('btn-pause');
-  const btnResume = document.getElementById('btn-resume');
-  const btnPauseRestart = document.getElementById('btn-pause-restart');
-  const btnPauseMenu = document.getElementById('btn-pause-menu');
+  const mechanismConsole = document.getElementById('mechanism-console');
+  const consoleItems = document.getElementById('console-items');
 
   const titleScreen = document.getElementById('title-screen');
   const chamberSelect = document.getElementById('chamber-select');
@@ -31,8 +28,6 @@ window.GA = window.GA || {};
   const creditsScreen = document.getElementById('credits-screen');
   const showcaseBanner = document.getElementById('showcase-banner');
   const showcaseLabel = document.getElementById('showcase-label');
-  const mechanismConsole = document.getElementById('mechanism-console');
-  const consoleItems = document.getElementById('console-items');
 
   const btnStart = document.getElementById('btn-start');
   const btnShowcase = document.getElementById('btn-showcase');
@@ -51,6 +46,11 @@ window.GA = window.GA || {};
   const btnCloseChambers = document.getElementById('btn-close-chambers');
   const btnChambers = document.getElementById('btn-chambers');
   const btnMenuHud = document.getElementById('btn-menu-hud');
+  const btnHint = document.getElementById('btn-hint');
+  const btnPause = document.getElementById('btn-pause');
+  const btnResume = document.getElementById('btn-resume');
+  const btnPauseRestart = document.getElementById('btn-pause-restart');
+  const btnPauseMenu = document.getElementById('btn-pause-menu');
   const btnReset = document.getElementById('btn-reset');
   const btnMute = document.getElementById('btn-mute');
   const btnNextChamber = document.getElementById('btn-next-chamber');
@@ -69,140 +69,11 @@ window.GA = window.GA || {};
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
-  let state = 'TITLE'; // TITLE, PLAYING, SHOWCASE, COMPLETE, VICTORY
+  let state = 'TITLE'; // TITLE, PLAYING, PAUSED, SHOWCASE, COMPLETE, VICTORY
   let currentLevelIdx = 0;
   let showcaseTimer = 0;
   const STORAGE_KEY = 'glyph_archimedes_progress_v1';
 
-  function getProgress() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { completed: [] };
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    } catch {
-      return { completed: [] };
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    }
-  }
-
-  function markChamberCompleted(idx) {
-    const prog = getProgress();
-    if (!prog.completed.includes(idx)) {
-      prog.completed.push(idx);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    }
-  }
   let player = null;
   let solids = [];
   let waterZones = [];
@@ -214,7 +85,10 @@ window.GA = window.GA || {};
   let sandBlockages = [];
   let pipes = [];
   let diverters = [];
+  let sentries = [];
+  let bridges = [];
   let portal = null;
+
   let lastTime = 0;
   let elapsed = 0;
   let hoveredObj = null;
@@ -224,7 +98,23 @@ window.GA = window.GA || {};
 
   function showFeedback(msg) {
     feedbackMsg = msg;
-    feedbackTimer = 1.6;
+    feedbackTimer = 1.8;
+  }
+
+  function getProgress() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { completed: [] };
+    } catch {
+      return { completed: [] };
+    }
+  }
+
+  function markChamberCompleted(idx) {
+    const prog = getProgress();
+    if (!prog.completed.includes(idx)) {
+      prog.completed.push(idx);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
+    }
   }
 
   function loadLevel(idx) {
@@ -243,6 +133,8 @@ window.GA = window.GA || {};
     sandBlockages = (lvl.sandBlockages || []).map(sb => new E.SandBlockage(sb));
     pipes = (lvl.pipes || []).map(p => new E.WaterPipe(p));
     diverters = (lvl.diverters || []).map(d => new E.HydraulicDiverter(d));
+    sentries = (lvl.sentries || []).map(s => new E.GuardianSentry(s));
+    bridges = (lvl.bridges || []).map(b => new E.MovingBridge(b));
     portal = { ...lvl.portal };
 
     hudChamberName.textContent = lvl.name;
@@ -250,6 +142,12 @@ window.GA = window.GA || {};
     updateCrystalHUD();
     updateObjectivesHUD();
     updateWaterProgressHUD();
+    updateMechanismConsole();
+  }
+
+  function updateCrystalHUD() {
+    const collected = crystals.filter(c => c.collected).length;
+    hudCrystals.textContent = `${collected} / ${crystals.length}`;
   }
 
   function updateWaterProgressHUD() {
@@ -287,40 +185,6 @@ window.GA = window.GA || {};
       div.innerHTML = `<span>${it.done ? '✓' : '○'}</span><span>${it.text}</span>`;
       objectivesList.appendChild(div);
     });
-  }
-
-  function hideAllOverlays() {
-    titleScreen.classList.add('hidden');
-    chamberSelect.classList.add('hidden');
-    chamberComplete.classList.add('hidden');
-    victoryScreen.classList.add('hidden');
-    tutorialScreen.classList.add('hidden');
-    relicScreen.classList.add('hidden');
-    settingsScreen.classList.add('hidden');
-    creditsScreen.classList.add('hidden');
-    showcaseBanner.classList.add('hidden');
-    pauseScreen.classList.add('hidden');
-  }
-
-  function showMainMenu() {
-    hideAllOverlays();
-    hud.classList.add('hidden');
-    controlsHint.classList.add('hidden');
-    mechanismConsole.classList.add('hidden');
-    objectivesPanel.classList.add('hidden');
-    titleScreen.classList.remove('hidden');
-    state = 'TITLE';
-  }
-
-  function showPlayingUI() {
-    hideAllOverlays();
-    hud.classList.remove('hidden');
-    controlsHint.classList.remove('hidden');
-    mechanismConsole.classList.remove('hidden');
-    objectivesPanel.classList.remove('hidden');
-    state = 'PLAYING';
-    updateMechanismConsole();
-    updateObjectivesHUD();
   }
 
   function updateMechanismConsole() {
@@ -396,6 +260,53 @@ window.GA = window.GA || {};
     });
   }
 
+  function hideAllOverlays() {
+    titleScreen.classList.add('hidden');
+    chamberSelect.classList.add('hidden');
+    chamberComplete.classList.add('hidden');
+    victoryScreen.classList.add('hidden');
+    tutorialScreen.classList.add('hidden');
+    relicScreen.classList.add('hidden');
+    settingsScreen.classList.add('hidden');
+    creditsScreen.classList.add('hidden');
+    showcaseBanner.classList.add('hidden');
+    pauseScreen.classList.add('hidden');
+  }
+
+  function showMainMenu() {
+    hideAllOverlays();
+    hud.classList.add('hidden');
+    controlsHint.classList.add('hidden');
+    mechanismConsole.classList.add('hidden');
+    objectivesPanel.classList.add('hidden');
+    titleScreen.classList.remove('hidden');
+    state = 'TITLE';
+  }
+
+  function showPlayingUI() {
+    hideAllOverlays();
+    hud.classList.remove('hidden');
+    controlsHint.classList.remove('hidden');
+    objectivesPanel.classList.remove('hidden');
+    state = 'PLAYING';
+    updateMechanismConsole();
+    updateObjectivesHUD();
+  }
+
+  function buildChamberSelect() {
+    chamberList.innerHTML = '';
+    window.GA.Levels.forEach((lvl, idx) => {
+      const card = document.createElement('div');
+      card.className = 'chamber-card';
+      card.innerHTML = `<div class="num">CHAMBER ${idx + 1}</div><div class="name">${lvl.name.replace(/^[IVX]+\.\s*/, '')}</div>`;
+      card.addEventListener('click', () => {
+        loadLevel(idx);
+        showPlayingUI();
+      });
+      chamberList.appendChild(card);
+    });
+  }
+
   function buildRelicGallery() {
     const prog = getProgress();
     const relicGrid = document.getElementById('relic-grid');
@@ -408,134 +319,6 @@ window.GA = window.GA || {};
       card.className = 'chamber-card';
       card.innerHTML = `<div class="num">${unlocked ? '◆ RELIC AWAKENED' : '◇ SEALED'}</div><div class="name">${lvl.name}</div>`;
       relicGrid.appendChild(card);
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    });
-  }
-
-  function buildChamberSelect() {
-    chamberList.innerHTML = '';
-    window.GA.Levels.forEach((lvl, idx) => {
-      const card = document.createElement('div');
-      card.className = 'chamber-card';
-      card.innerHTML = `<div class="num">CHAMBER ${idx + 1}</div><div class="name">${lvl.name.replace(/^[IVX]+\.\s*/, '')}</div>`;
-      card.addEventListener('click', () => {
-        loadLevel(idx);
-        showPlayingUI();
-        if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    });
-      chamberList.appendChild(card);
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
     });
   }
 
@@ -549,87 +332,11 @@ window.GA = window.GA || {};
       window.GA.Audio.playReset();
       loadLevel(currentLevelIdx);
       showFeedback('Chamber Reset');
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
     },
     onMute: () => {
       const muted = window.GA.Audio.toggleMute();
       btnMute.textContent = muted ? '🔇' : '🔊';
       showFeedback(muted ? 'Audio Muted' : 'Audio Enabled');
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
     },
     onClick: (mx, my) => {
       const point = { x: mx, y: my, w: 1, h: 1 };
@@ -641,6 +348,7 @@ window.GA = window.GA || {};
           if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
           window.GA.Audio.playGate();
           showFeedback(`Hydraulic Diverter: Route ${d.route}`);
+          updateMechanismConsole();
           return;
         }
       }
@@ -650,6 +358,7 @@ window.GA = window.GA || {};
           p.connected = !p.connected;
           window.GA.Audio.playPlate();
           showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
+          updateMechanismConsole();
           return;
         }
       }
@@ -659,6 +368,7 @@ window.GA = window.GA || {};
           sb.cleared = true;
           window.GA.Audio.playSplash();
           showFeedback('Sand Cleared! Route Opened');
+          updateObjectivesHUD();
           return;
         }
       }
@@ -668,85 +378,10 @@ window.GA = window.GA || {};
           sc.active = !sc.active;
           window.GA.Audio.playGate();
           showFeedback(sc.active ? 'Archimedes Screw Activated!' : 'Archimedes Screw Deactivated');
-          return;
-          if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
+          updateMechanismConsole();
           return;
         }
       }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    }
-        if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    }
       for (let i = 0; i < blocks.length; i++) {
         const b = blocks[i];
         if (window.GA.Physics.aabbOverlap(point, b)) {
@@ -756,168 +391,16 @@ window.GA = window.GA || {};
           window.GA.Audio.playPlate();
           showFeedback(`Nudged ${b.material === 'wood' ? 'Aether-Wood' : b.material === 'bronze' ? 'Bronze' : 'Stone'} Block`);
           return;
-          if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
         }
       }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    }
-        if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    }
-      // Click-to-step: move player toward clicked X
       if (Math.abs(mx - (player.x + player.w / 2)) > 20) {
         player.vx = mx > player.x ? player.speed * 0.85 : -player.speed * 0.85;
         player.facing = mx > player.x ? 1 : -1;
-        if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    }
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
       }
     }
   });
 
+  // Button listeners
   btnStart.addEventListener('click', () => {
     loadLevel(0);
     showPlayingUI();
@@ -927,6 +410,8 @@ window.GA = window.GA || {};
     hideAllOverlays();
     hud.classList.add('hidden');
     controlsHint.classList.add('hidden');
+    mechanismConsole.classList.add('hidden');
+    objectivesPanel.classList.add('hidden');
     showcaseBanner.classList.remove('hidden');
     loadLevel(0);
     showcaseLabel.textContent = `SHOWCASE MODE — ${window.GA.Levels[0].name}`;
@@ -934,9 +419,14 @@ window.GA = window.GA || {};
     state = 'SHOWCASE';
   });
 
+  btnExitShowcase.addEventListener('click', showMainMenu);
+  btnMenuHud.addEventListener('click', showMainMenu);
+  btnVictoryMenu.addEventListener('click', showMainMenu);
+
   btnHint.addEventListener('click', () => {
     if (state === 'PLAYING') {
-      showFeedback(window.GA.Levels[currentLevelIdx].subtitle);
+      const lvl = currentLevelIdx === -1 ? window.GA.TutorialLevel : window.GA.Levels[currentLevelIdx];
+      showFeedback(lvl.subtitle);
     }
   });
 
@@ -960,8 +450,6 @@ window.GA = window.GA || {};
   });
 
   btnPauseMenu.addEventListener('click', showMainMenu);
-  btnMenuHud.addEventListener('click', showMainMenu);
-  btnVictoryMenu.addEventListener('click', showMainMenu);
 
   btnTutorial.addEventListener('click', () => {
     loadLevel(-1);
@@ -1020,44 +508,7 @@ window.GA = window.GA || {};
     if (state === 'PLAYING') {
       window.GA.Audio.playReset();
       loadLevel(currentLevelIdx);
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
+      showFeedback('Chamber Reset');
     }
   });
 
@@ -1070,86 +521,10 @@ window.GA = window.GA || {};
     if (currentLevelIdx + 1 < window.GA.Levels.length) {
       loadLevel(currentLevelIdx + 1);
       showPlayingUI();
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
     } else {
       chamberComplete.classList.add('hidden');
       victoryScreen.classList.remove('hidden');
       state = 'VICTORY';
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
     }
   });
 
@@ -1166,131 +541,46 @@ window.GA = window.GA || {};
         const nextIdx = (currentLevelIdx + 1) % window.GA.Levels.length;
         loadLevel(nextIdx);
         showcaseLabel.textContent = `SHOWCASE MODE — ${window.GA.Levels[nextIdx].name}`;
-        if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
       }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    }
       return;
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
     }
     if (state !== 'PLAYING') return;
 
     if (feedbackTimer > 0) feedbackTimer -= dt;
 
-    // Hover detection for interactive objects
+    // Hover detection
     hoveredObj = null;
     hoveredLabel = '';
     const ptr = window.GA.Controls.pointer;
     if (ptr.inside) {
       const pRect = { x: ptr.x, y: ptr.y, w: 1, h: 1 };
-      for (let i = 0; i < blocks.length; i++) {
-        if (window.GA.Physics.aabbOverlap(pRect, blocks[i])) {
-          hoveredObj = blocks[i];
-          hoveredLabel = blocks[i].material === 'wood' ? 'Aether-Wood (Floats) — Click to Nudge' : 'Heavy Block (Sinks) — Click to Nudge';
+      for (let i = 0; i < diverters.length; i++) {
+        if (window.GA.Physics.aabbOverlap(pRect, diverters[i])) {
+          hoveredObj = diverters[i];
+          hoveredLabel = `Hydraulic Diverter (Route ${diverters[i].route}) — Click to Switch`;
           break;
-          if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
         }
       }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
+      if (!hoveredObj) {
+        for (let i = 0; i < pipes.length; i++) {
+          if (window.GA.Physics.aabbOverlap(pRect, pipes[i])) {
+            hoveredObj = pipes[i];
+            hoveredLabel = pipes[i].connected ? 'Bronze Pipe Junction (Connected)' : 'Disconnected Pipe — Click to Connect';
+            break;
+          }
         }
       }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
+      if (!hoveredObj) {
+        for (let i = 0; i < sandBlockages.length; i++) {
+          if (!sandBlockages[i].cleared && window.GA.Physics.aabbOverlap(pRect, sandBlockages[i])) {
+            hoveredObj = sandBlockages[i];
+            hoveredLabel = 'Sand Blockage — Click to Clear';
+            break;
+          }
         }
       }
-      for (let i = 0; i < screws.length; i++) {
+      if (!hoveredObj) {
+        for (let i = 0; i < screws.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
             hoveredObj = screws[i];
             hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
@@ -1298,222 +588,44 @@ window.GA = window.GA || {};
           }
         }
       }
-    }
-        if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
+      if (!hoveredObj) {
+        for (let i = 0; i < blocks.length; i++) {
+          if (window.GA.Physics.aabbOverlap(pRect, blocks[i])) {
+            hoveredObj = blocks[i];
+            hoveredLabel = blocks[i].material === 'wood' ? 'Aether-Wood (Floats) — Click to Nudge' : 'Heavy Block (Sinks) — Click to Nudge';
             break;
           }
         }
       }
-    }
       if (!hoveredObj) {
         for (let i = 0; i < plates.length; i++) {
           if (window.GA.Physics.aabbOverlap(pRect, plates[i])) {
             hoveredObj = plates[i];
             hoveredLabel = plates[i].pressed ? 'Pressure Plate (Active)' : 'Pressure Plate (Weight Needed)';
             break;
-            if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    }
-          if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    }
-        if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    }
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
           }
         }
       }
     }
 
-    // Active solids include closed gates and uncleared sand blockages
     const activeSolids = solids
       .concat(gates.filter(g => g.openProgress < 0.85))
-      .concat(sandBlockages.filter(sb => !sb.cleared));
+      .concat(sandBlockages.filter(sb => !sb.cleared))
+      .concat(bridges);
 
     for (let i = 0; i < sandBlockages.length; i++) {
       sandBlockages[i].update(dt);
     }
-
     for (let i = 0; i < diverters.length; i++) {
       diverters[i].update(dt);
     }
-    // Update blocks, pipes & Archimedes screws
+    for (let i = 0; i < bridges.length; i++) {
+      bridges[i].update(dt);
+    }
+    for (let i = 0; i < sentries.length; i++) {
+      sentries[i].update(dt);
+    }
+
     const anyScrewActive = screws.some(sc => sc.active);
     const anySandBlocking = sandBlockages.some(sb => !sb.cleared);
     for (let i = 0; i < pipes.length; i++) {
@@ -1523,226 +635,56 @@ window.GA = window.GA || {};
       const pipeOk = pipes.length === 0 || pipes.every(p => p.connected);
       if (pipeOk) screws[i].update(waterZones, dt);
     }
+
     for (let i = 0; i < blocks.length; i++) {
       blocks[i].update(waterZones, activeSolids, dt);
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
+    }
+
+    player.update(window.GA.Controls.input, waterZones, activeSolids, blocks, dt);
+
+    // Check sentry collision (fair reset to chamber start with warning)
+    for (let i = 0; i < sentries.length; i++) {
+      if (window.GA.Physics.aabbOverlap(player, sentries[i])) {
+        const lvl = currentLevelIdx === -1 ? window.GA.TutorialLevel : window.GA.Levels[currentLevelIdx];
+        player.x = lvl.playerStart.x;
+        player.y = lvl.playerStart.y;
+        player.vx = 0;
+        player.vy = 0;
+        window.GA.Audio.playReset();
+        showFeedback('Guardian Sentry! Avoid the Patrol');
+        break;
       }
     }
 
-    // Update player
-    player.update(window.GA.Controls.input, waterZones, activeSolids, blocks, dt);
-
-    // Update pressure plates & gates
+    let plateChanged = false;
     for (let i = 0; i < plates.length; i++) {
+      const prev = plates[i].pressed;
       plates[i].update(player, blocks);
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
+      if (plates[i].pressed !== prev) plateChanged = true;
     }
     for (let i = 0; i < gates.length; i++) {
       const g = gates[i];
       const isOpen = plates.some(p => p.targetId === g.id && p.pressed);
       g.update(isOpen, dt);
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
+    }
+    if (plateChanged) {
+      updateMechanismConsole();
+      updateObjectivesHUD();
     }
 
     updateWaterProgressHUD();
-    updateObjectivesHUD();
+
     for (let i = 0; i < crystals.length; i++) {
       const c = crystals[i];
       if (!c.collected && window.GA.Physics.aabbOverlap(player, c)) {
         c.collected = true;
         window.GA.Audio.playCrystal();
         updateCrystalHUD();
+        updateObjectivesHUD();
         showFeedback('Cyan Crystal Collected!');
-        if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    }
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
       }
     }
 
-    // Check portal
     const allCollected = crystals.every(c => c.collected);
     if (allCollected && window.GA.Physics.aabbOverlap(player, portal)) {
       window.GA.Audio.playPortal();
@@ -1754,126 +696,14 @@ window.GA = window.GA || {};
       if (currentLevelIdx + 1 >= window.GA.Levels.length) {
         hud.classList.add('hidden');
         controlsHint.classList.add('hidden');
+        mechanismConsole.classList.add('hidden');
+        objectivesPanel.classList.add('hidden');
         victoryScreen.classList.remove('hidden');
         state = 'VICTORY';
-        if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    } else {
+      } else {
         document.getElementById('complete-title').textContent = `${window.GA.Levels[currentLevelIdx].name} Harmonized`;
         chamberComplete.classList.remove('hidden');
         state = 'COMPLETE';
-        if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
-    }
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
       }
     }
   }
@@ -1883,49 +713,12 @@ window.GA = window.GA || {};
     if (state === 'TITLE') {
       R.drawMainMenuScene(ctx, BASE_WIDTH, BASE_HEIGHT, elapsed);
       return;
-      if (!hoveredObj) {
-        for (let i = 0; i < diverters.length; i++) {
-        const d = diverters[i];
-        if (window.GA.Physics.aabbOverlap(point, d)) {
-          d.route = d.route === 'A' ? 'B' : 'A';
-          const sc = screws.find(s => s.id === d.screwId);
-          if (sc) sc.targetIdx = d.route === 'A' ? d.targetA : d.targetB;
-          window.GA.Audio.playGate();
-          showFeedback(`Hydraulic Diverter: Route ${d.route}`);
-          return;
-        }
-      }
-      for (let i = 0; i < pipes.length; i++) {
-        const p = pipes[i];
-        if (window.GA.Physics.aabbOverlap(point, p)) {
-          p.connected = !p.connected;
-          window.GA.Audio.playPlate();
-          showFeedback(p.connected ? 'Bronze Pipe Connected!' : 'Bronze Pipe Disconnected');
-          return;
-        }
-      }
-      for (let i = 0; i < sandBlockages.length; i++) {
-        const sb = sandBlockages[i];
-        if (!sb.cleared && window.GA.Physics.aabbOverlap(point, sb)) {
-          sb.cleared = true;
-          window.GA.Audio.playSplash();
-          showFeedback('Sand Cleared! Route Opened');
-          return;
-        }
-      }
-      for (let i = 0; i < screws.length; i++) {
-          if (window.GA.Physics.aabbOverlap(pRect, screws[i])) {
-            hoveredObj = screws[i];
-            hoveredLabel = screws[i].active ? 'Archimedes Screw (ON) — Click to Stop' : 'Archimedes Screw (OFF) — Click to Pump';
-            break;
-          }
-        }
-      }
     }
     R.drawBackground(ctx, BASE_WIDTH, BASE_HEIGHT, elapsed);
 
     const allCollected = crystals.every(c => c.collected);
     R.drawSolids(ctx, solids);
+    R.drawMovingBridges(ctx, bridges);
     R.drawPipes(ctx, pipes, elapsed);
     R.drawDiverters(ctx, diverters);
     R.drawSandBlockages(ctx, sandBlockages, elapsed);
@@ -1934,6 +727,7 @@ window.GA = window.GA || {};
     R.drawPortal(ctx, portal, allCollected, elapsed);
     R.drawBlocks(ctx, blocks);
     R.drawCrystals(ctx, crystals, elapsed);
+    R.drawSentries(ctx, sentries, elapsed);
     R.drawPlayer(ctx, player);
     R.drawWater(ctx, waterZones, elapsed);
     R.drawWaterfalls(ctx, screws, elapsed);
@@ -1952,7 +746,6 @@ window.GA = window.GA || {};
     requestAnimationFrame(loop);
   }
 
-  // Initialize
   loadLevel(0);
   requestAnimationFrame(loop);
 })();
